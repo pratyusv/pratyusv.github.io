@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" role="img" aria-labelledby="title desc">
+<title id="title">Two objects, one cleanup responsibility</title><desc id="desc">Two objects, one cleanup responsibility. Boxes show objects and arrows show ownership or transfer.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6" fill="none" stroke="#334155" stroke-width="1.5"/></marker></defs>
+<rect width="900" height="290" rx="16" fill="#f8fafc"/>
+<style>text {font-family:Arial, sans-serif;fill:#0f172a;font-size:18px} .heading {font-size:24px;font-weight:bold} .small {font-size:16px} .line {fill:none;stroke:#334155;stroke-width:2;marker-end:url(#arrow)}</style>
+<text x="32" y="42" class="heading">Two objects, one cleanup responsibility</text>
+<rect x="40" y="90" width="260" height="85" rx="10" fill="#dbeafe" stroke="#64748b"/><text x="56" y="120">Local owner: p</text><text x="56" y="147" class="small">stores an address</text><rect x="550" y="90" width="270" height="85" rx="10" fill="#dcfce7" stroke="#64748b"/><text x="566" y="120">Dynamic object: int</text><text x="566" y="147" class="small">value = 5</text><path d="M300,130 L545,130" class="line"/><text x="363" y="112">owns</text><text x="40" y="225">Scope ends → destroy p → delete the integer → release its storage</text><text x="40" y="257" class="small">Destroying a raw pointer alone would not delete the integer.</text></svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450" role="img" aria-labelledby="title desc">
+<title id="title">Unsynchronized read–modify–write</title><desc id="desc">A and B each read zero and each writes one. This illustrates a hazard; actual C++ data races have undefined behavior.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Unsynchronized read–modify–write</text>
+<text x="50" y="97" font-size="17" font-weight="650" text-anchor="start" fill="#19334a">STEP</text>
+<text x="220" y="97" font-size="18" font-weight="650" text-anchor="start" fill="#19334a">THREAD A</text>
+<text x="500" y="97" font-size="18" font-weight="650" text-anchor="start" fill="#19334a">THREAD B</text>
+<text x="790" y="97" font-size="18" font-weight="650" text-anchor="start" fill="#19334a">STORED</text>
+<rect x="32" y="117" width="896" height="51" rx="2" fill="#edf2f7"/>
+<text x="57" y="150" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">1</text>
+<text x="220" y="150" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">read 0</text>
+<text x="500" y="150" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">—</text>
+<text x="816" y="150" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">0</text>
+<rect x="32" y="177" width="896" height="51" rx="2" fill="#f3f6f9"/>
+<text x="57" y="210" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">2</text>
+<text x="220" y="210" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">—</text>
+<text x="500" y="210" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">read 0</text>
+<text x="816" y="210" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">0</text>
+<rect x="32" y="237" width="896" height="51" rx="2" fill="#edf2f7"/>
+<text x="57" y="270" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">3</text>
+<text x="220" y="270" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">write 1</text>
+<text x="500" y="270" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">—</text>
+<text x="816" y="270" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">1</text>
+<rect x="32" y="297" width="896" height="51" rx="2" fill="#f3f6f9"/>
+<text x="57" y="330" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">4</text>
+<text x="220" y="330" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">—</text>
+<text x="500" y="330" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">write 1</text>
+<text x="816" y="330" font-size="21" font-weight="400" text-anchor="start" fill="#19334a">1</text>
+<rect x="32" y="374" width="896" height="50" rx="3" fill="#f7eeee" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="404" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Conflicting non-atomic accesses without happens-before: undefined behavior.</text>
+</g></svg>

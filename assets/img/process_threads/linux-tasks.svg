@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1010" viewBox="0 0 1200 1010" role="img" aria-labelledby="title desc">
+<title id="title">Tasks, thread groups, and shared resources</title><desc id="desc">Equal mm and files references mean shared objects, not copies of their contents.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="1010" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">02  /  RESOURCE IDENTITY</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Tasks, thread groups, and shared resources</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Equal mm and files references mean shared objects, not copies of their contents.</text>
+<rect x="32" y="150" width="1136" height="497" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="52" y="166" width="155" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="61" y="186" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">PROCESS 4200</text>
+<rect x="56" y="215" width="368" height="196" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="215" width="368" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M56 267L424 267" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="248" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">task_struct · thread A</text>
+<text x="72" y="294" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">pid</text>
+<text x="181" y="294" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 303L412 303" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="330" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="181" y="330" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 339L412 339" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="366" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="366" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory_A</text>
+<path d="M68 375L412 375" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="402" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="402" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;files_A</text>
+<rect x="56" y="433" width="368" height="196" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="433" width="368" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M56 485L424 485" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="466" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">task_struct · thread B</text>
+<text x="72" y="512" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">pid</text>
+<text x="181" y="512" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4201</text>
+<path d="M68 521L412 521" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="548" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="181" y="548" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 557L412 557" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="584" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="584" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory_A</text>
+<path d="M68 593L412 593" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="620" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="620" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;files_A</text>
+<rect x="775" y="275" width="365" height="96" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M776 283V363" stroke="#087f83" stroke-width="4"/>
+<text x="795" y="307" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">mm_struct memory_A</text>
+<text x="795" y="340" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">One shared address space</text>
+<rect x="775" y="469" width="365" height="96" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M776 477V557" stroke="#3d5ca8" stroke-width="4"/>
+<text x="795" y="501" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">files_struct files_A</text>
+<text x="795" y="534" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">One shared descriptor table</text>
+<path d="M424 366H590V321H772" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 366H590V321H772" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M424 584H590V321" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 584H590V321" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<circle cx="590" cy="321" r="4.5" fill="#087f83"/>
+<path d="M424 402H676V515H772" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 402H676V515H772" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<path d="M424 620H676V515" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 620H676V515" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<circle cx="676" cy="515" r="4.5" fill="#3d5ca8"/>
+<text x="611" y="308" font-size="18" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0">same object</text>
+<text x="695" y="460" font-size="18" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0">same object</text>
+<rect x="32" y="675" width="1136" height="254" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="52" y="691" width="155" height="28" rx="4" fill="#edf1fc" stroke="#3d5ca8" stroke-width="1.5"/>
+<text x="61" y="711" font-size="15" font-weight="650" fill="#3d5ca8" text-anchor="start" letter-spacing="0.6">PROCESS 5300</text>
+<rect x="56" y="733" width="368" height="160" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="733" width="368" height="52" rx="8" fill="#edf1fc" stroke="none" stroke-width="1.5"/>
+<path d="M56 785L424 785" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="766" font-size="23" font-weight="650" fill="#3d5ca8" text-anchor="start" letter-spacing="0">task_struct · child</text>
+<text x="72" y="812" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">pid=tgid</text>
+<text x="181" y="812" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5300</text>
+<path d="M68 821L412 821" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="848" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="848" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory_B</text>
+<path d="M68 857L412 857" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="884" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="884" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;files_B</text>
+<rect x="775" y="733" width="365" height="63" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M776 741V788" stroke="#087f83" stroke-width="4"/>
+<text x="795" y="765" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">mm_struct memory_B</text>
+<rect x="775" y="823" width="365" height="63" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M776 831V878" stroke="#3d5ca8" stroke-width="4"/>
+<text x="795" y="855" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">files_struct files_B</text>
+<path d="M424 848H632V765H772" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 848H632V765H772" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M424 884H676V855H772" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M424 884H676V855H772" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<text x="470" y="913" font-size="18" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Distinct mm objects can still share physical pages.</text>
+<path d="M32 949L1168 949" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="983" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">The scheduler sees three tasks. The resource references describe two ordinary processes.</text>
+</g></svg>

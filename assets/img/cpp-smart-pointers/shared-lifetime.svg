@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="title desc">
+<title id="title">One object lives until its last shared owner leaves</title>
+<desc id="desc">First a owns an integer and the count is one. Copying a into b makes two owners of the same integer. After a resets, b keeps it alive. After b resets, the count reaches zero and the integer is destroyed.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8" fill="#334155"/></marker></defs>
+<rect width="960" height="380" rx="16" fill="#f8fafc"/>
+<style>text{font-family:Arial,sans-serif;font-size:17px;fill:#0f172a}.title{font-size:24px;font-weight:bold}.label{font-weight:bold}.small{font-size:15px}.arrow{fill:none;stroke:#334155;stroke-width:2;marker-end:url(#arrow)}</style>
+<text x="28" y="40" class="title">One object lives until its last shared owner leaves</text>
+<path d="M318 70 V340 M636 70 V340" stroke="#cbd5e1"/>
+<text x="28" y="85" class="label">1. Create the first owner</text>
+<rect x="35" y="110" width="235" height="45" rx="8" fill="#dbeafe" stroke="#64748b"/><text x="50" y="138">a</text>
+<path d="M150 155 V190" class="arrow"/>
+<rect x="35" y="195" width="235" height="55" rx="8" fill="#fef3c7" stroke="#64748b"/><text x="50" y="228">Control block: count = 1</text>
+<path d="M150 250 V275" class="arrow"/>
+<rect x="35" y="280" width="235" height="45" rx="8" fill="#dcfce7" stroke="#64748b"/><text x="50" y="309">One integer: 5</text>
+<text x="345" y="85" class="label">2. Copy a into b</text>
+<rect x="345" y="110" width="110" height="45" rx="8" fill="#dbeafe" stroke="#64748b"/><text x="360" y="138">a</text>
+<rect x="490" y="110" width="110" height="45" rx="8" fill="#dbeafe" stroke="#64748b"/><text x="505" y="138">b</text>
+<path d="M400 155 L450 190 M545 155 L495 190" class="arrow"/>
+<rect x="345" y="195" width="255" height="55" rx="8" fill="#fef3c7" stroke="#64748b"/><text x="360" y="228">Control block: count = 2</text>
+<path d="M472 250 V275" class="arrow"/>
+<rect x="345" y="280" width="255" height="45" rx="8" fill="#dcfce7" stroke="#64748b"/><text x="360" y="309">The same integer: 5</text>
+<text x="662" y="85" class="label">3. Owners leave</text>
+<text x="662" y="130">a.reset() → count = 1</text>
+<text x="662" y="166" class="small">b still keeps the integer alive.</text>
+<text x="662" y="220">b.reset() → count = 0</text>
+<rect x="662" y="250" width="270" height="75" rx="8" fill="#fee2e2" stroke="#64748b"/><text x="677" y="280">Destroy the integer.</text><text x="677" y="307" class="small">No owners need it anymore.</text>
+<text x="28" y="362" class="small">Copy the owner → increase the shared count. Do not copy the managed object.</text>
+</svg>

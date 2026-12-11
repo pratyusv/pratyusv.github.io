@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="995" viewBox="0 0 1200 995" role="img" aria-labelledby="title desc">
+<title id="title">One process: shared resources and per-thread state</title><desc id="desc">Teal and blue identify shared resources. Amber identifies execution state allocated per thread.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="995" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">06  /  SHARED VERSUS PER THREAD</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">One process: shared resources and per-thread state</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Teal and blue identify shared resources. Amber identifies execution state allocated per thread.</text>
+<rect x="32" y="149" width="1136" height="766" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="52" y="165" width="272" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="61" y="185" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">TGID 4200 · ONE PROCESS</text>
+<text x="56" y="222" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="1">KERNEL STATE</text>
+<rect x="56" y="241" width="330" height="208" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="241" width="330" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M56 293L386 293" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="274" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">Thread A · TID 4200</text>
+<text x="72" y="320" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="181" y="320" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 332L374 332" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="359" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="359" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory</text>
+<path d="M68 371L374 371" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="398" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="398" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;fds</text>
+<path d="M68 410L374 410" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="437" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">context</text>
+<text x="181" y="437" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IP · SP · TLS</text>
+<rect x="814" y="241" width="330" height="208" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="814" y="241" width="330" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M814 293L1144 293" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="830" y="274" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">Thread B · TID 4201</text>
+<text x="830" y="320" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="939" y="320" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M826 332L1132 332" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="830" y="359" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="939" y="359" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory</text>
+<path d="M826 371L1132 371" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="830" y="398" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="939" y="398" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;fds</text>
+<path d="M826 410L1132 410" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="830" y="437" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">context</text>
+<text x="939" y="437" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IP · SP · TLS</text>
+<rect x="462" y="320" width="276" height="77" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M463 328V389" stroke="#087f83" stroke-width="4"/>
+<text x="482" y="352" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">mm_struct memory</text>
+<text x="482" y="379" font-size="19" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0">Shared mappings</text>
+<rect x="462" y="432" width="276" height="77" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M463 440V501" stroke="#3d5ca8" stroke-width="4"/>
+<text x="482" y="464" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">files_struct fds</text>
+<text x="482" y="491" font-size="19" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0">Shared descriptors</text>
+<path d="M386 359H459" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M386 359H459" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M814 359H741" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M814 359H741" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M386 398H424V472H459" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M386 398H424V472H459" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<path d="M814 398H776V472H741" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M814 398H776V472H741" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<rect x="56" y="510" width="330" height="67" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M57 518V569" stroke="#b45a25" stroke-width="4"/>
+<text x="76" y="542" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Kernel stack A</text>
+<rect x="814" y="510" width="330" height="67" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M815 518V569" stroke="#b45a25" stroke-width="4"/>
+<text x="834" y="542" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Kernel stack B</text>
+<path d="M221 449V507" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M221 449V507" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<path d="M979 449V507" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M979 449V507" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="238" y="487" font-size="17" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">own stack</text>
+<text x="996" y="487" font-size="17" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">own stack</text>
+<rect x="56" y="640" width="1088" height="242" rx="8" fill="#f7f9fb" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="76" y="674" font-size="17" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1">ONE SHARED USER ADDRESS SPACE</text>
+<path d="M738 360H788V613H600V637" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M738 360H788V613H600V637" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<text x="806" y="610" font-size="18" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0">describes</text>
+<rect x="76" y="696" width="414" height="42" rx="4" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="89" y="724" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Executable code</text>
+<text x="474" y="724" font-size="18" font-weight="400" fill="#087f83" text-anchor="end" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">r-x</text>
+<rect x="76" y="745" width="414" height="42" rx="4" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="89" y="773" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Globals / statics</text>
+<text x="474" y="773" font-size="18" font-weight="400" fill="#087f83" text-anchor="end" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<rect x="76" y="794" width="414" height="42" rx="4" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="89" y="822" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Heap + file mappings</text>
+<text x="474" y="822" font-size="18" font-weight="400" fill="#087f83" text-anchor="end" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw- / varies</text>
+<rect x="528" y="696" width="276" height="91" rx="5" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="543" y="726" font-size="22" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">User stack A</text>
+<path d="M540 739L792 739" stroke="#dfbfaa" stroke-width="1.4" fill="none"/>
+<text x="543" y="769" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Call frames + local storage</text>
+<rect x="528" y="800" width="276" height="42" rx="4" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="543" y="829" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">TLS instances A</text>
+<rect x="838" y="696" width="276" height="91" rx="5" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="853" y="726" font-size="22" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">User stack B</text>
+<path d="M850 739L1102 739" stroke="#dfbfaa" stroke-width="1.4" fill="none"/>
+<text x="853" y="769" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Call frames + local storage</text>
+<rect x="838" y="800" width="276" height="42" rx="4" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="853" y="829" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">TLS instances B</text>
+<text x="76" y="865" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Separate stack regions do not prevent cross-thread access through valid pointers.</text>
+<path d="M32 934L1168 934" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="968" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Per-thread: task record, register context, user stack, TLS, kernel stack. Shared: address space and FDs.</text>
+</g></svg>

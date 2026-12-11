@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="775" viewBox="0 0 1200 775" role="img" aria-labelledby="title desc">
+<title id="title">Virtual addresses and per-process translation</title><desc id="desc">Illustrative 4 KiB pages: the page offset is preserved while each process selects a physical frame.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="775" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">03  /  VIRTUAL MEMORY</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Virtual addresses and per-process translation</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Illustrative 4 KiB pages: the page offset is preserved while each process selects a physical frame.</text>
+<rect x="32" y="170" width="810" height="215" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="52" y="185" width="130" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="61" y="205" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">PROCESS A</text>
+<text x="54" y="249" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Virtual address 0x4008</text>
+<rect x="54" y="268" width="196" height="54" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<rect x="250" y="268" width="106" height="54" rx="5" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="69" y="303" font-size="21" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">page 0x4</text>
+<text x="260" y="303" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ 0x008</text>
+<text x="54" y="355" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Same offset: 8 bytes</text>
+<text x="462" y="210" font-size="22" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Process A page table</text>
+<rect x="460" y="228" width="354" height="116" rx="5" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="461" y="229" width="352" height="35" rx="4" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="476" y="253" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">V. page</text>
+<text x="596" y="253" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">Frame</text>
+<text x="728" y="253" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">Access</text>
+<path d="M460 265L814 265" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="476" y="307" font-size="21" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4</text>
+<text x="596" y="307" font-size="21" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x9</text>
+<text x="728" y="307" font-size="21" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<path d="M356 295H457" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M356 295H457" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<text x="370" y="278" font-size="17" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">lookup</text>
+<rect x="32" y="435" width="810" height="215" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="52" y="450" width="130" height="28" rx="4" fill="#edf1fc" stroke="#3d5ca8" stroke-width="1.5"/>
+<text x="61" y="470" font-size="15" font-weight="650" fill="#3d5ca8" text-anchor="start" letter-spacing="0.6">PROCESS B</text>
+<text x="54" y="514" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Virtual address 0x4008</text>
+<rect x="54" y="533" width="196" height="54" rx="5" fill="#edf1fc" stroke="#3d5ca8" stroke-width="1.5"/>
+<rect x="250" y="533" width="106" height="54" rx="5" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="69" y="568" font-size="21" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">page 0x4</text>
+<text x="260" y="568" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ 0x008</text>
+<text x="54" y="620" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Same offset: 8 bytes</text>
+<text x="462" y="475" font-size="22" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Process B page table</text>
+<rect x="460" y="493" width="354" height="116" rx="5" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="461" y="494" width="352" height="35" rx="4" fill="#f2f5f9" stroke="none" stroke-width="1.5"/>
+<text x="476" y="518" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">V. page</text>
+<text x="596" y="518" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">Frame</text>
+<text x="728" y="518" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">Access</text>
+<path d="M460 530L814 530" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="476" y="572" font-size="21" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4</text>
+<text x="596" y="572" font-size="21" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0xC</text>
+<text x="728" y="572" font-size="21" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<path d="M356 560H457" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M356 560H457" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<text x="370" y="543" font-size="17" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">lookup</text>
+<text x="907" y="184" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="1">PHYSICAL RAM</text>
+<rect x="905" y="209" width="263" height="474" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="906" y="210" width="261" height="93" rx="0" fill="#f6f8fb" stroke="#e0e6ee" stroke-width="1.5"/>
+<text x="1037" y="263" font-size="24" font-weight="400" fill="#5b6b80" text-anchor="middle" letter-spacing="0">…</text>
+<rect x="906" y="304" width="261" height="93" rx="0" fill="#e8f5f3" stroke="#e0e6ee" stroke-width="1.5"/>
+<text x="925" y="335" font-size="21" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0">frame 0x9</text>
+<text x="925" y="366" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x9008 → value 10</text>
+<rect x="906" y="398" width="261" height="93" rx="0" fill="#f6f8fb" stroke="#e0e6ee" stroke-width="1.5"/>
+<text x="1037" y="451" font-size="24" font-weight="400" fill="#5b6b80" text-anchor="middle" letter-spacing="0">…</text>
+<rect x="906" y="492" width="261" height="93" rx="0" fill="#edf1fc" stroke="#e0e6ee" stroke-width="1.5"/>
+<text x="925" y="523" font-size="21" font-weight="650" fill="#3d5ca8" text-anchor="start" letter-spacing="0">frame 0xC</text>
+<text x="925" y="554" font-size="18" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0xC008 → value 99</text>
+<rect x="906" y="586" width="261" height="93" rx="0" fill="#f6f8fb" stroke="#e0e6ee" stroke-width="1.5"/>
+<text x="1037" y="639" font-size="24" font-weight="400" fill="#5b6b80" text-anchor="middle" letter-spacing="0">…</text>
+<path d="M814 307H858V350H902" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M814 307H858V350H902" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M814 572H879V538H902" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M814 572H879V538H902" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<text x="54" y="702" font-size="21" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">virtual page + unchanged offset  →  physical frame + unchanged offset</text>
+<path d="M32 714L1168 714" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="748" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">A raw pointer value identifies storage only in the context of an address space.</text>
+</g></svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="485" viewBox="0 0 960 485" role="img" aria-labelledby="title desc">
+<title id="title">Ordering established by thread creation and join</title>
+<desc id="desc">Main initializes value and constructs the worker. Construction completion synchronizes with the worker's start. The worker writes value and completes. Completion synchronizes with successful join return, which precedes main's read.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="485" fill="white"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650">Ordering established by thread creation and join</text>
+<g font-size="20" font-weight="650"><text x="50" y="90">Main thread</text><text x="598" y="90">Worker thread</text></g>
+<g stroke="#b6c6d2" stroke-width="1.6" fill="#edf2f7">
+<rect x="32" y="110" width="330" height="90" rx="3"/>
+<rect x="32" y="310" width="330" height="60" rx="3"/>
+<rect x="32" y="405" width="330" height="55" rx="3"/>
+</g>
+<g stroke="#b6c6d2" stroke-width="1.6" fill="#f3f6f9">
+<rect x="580" y="110" width="348" height="60" rx="3"/>
+<rect x="580" y="210" width="348" height="60" rx="3"/>
+<rect x="580" y="310" width="348" height="60" rx="3"/>
+</g>
+<g font-size="19">
+<text x="50" y="143">Initialize value = 10;</text><text x="50" y="174">complete thread construction</text>
+<text x="50" y="347">Successful join() return</text><text x="50" y="439">Read value → 15</text>
+<text x="598" y="147">Begin worker function</text><text x="598" y="247">Write value = 15</text><text x="598" y="347">Complete worker execution</text>
+</g>
+<g stroke="#59768c" stroke-width="2.2" fill="none" marker-end="url(#arrow)">
+<path d="M362 155H460V140H577"/><path d="M580 340H365"/>
+<path d="M197 200V307"/><path d="M197 370V402"/>
+<path d="M754 170V207"/><path d="M754 270V307"/>
+</g>
+<g font-size="17" fill="#486176">
+<text x="392" y="120">synchronizes with</text>
+<text x="392" y="325">synchronizes with</text>
+<text x="50" y="250">join may wait</text>
+<text x="392" y="426">Arrows within a thread:</text><text x="392" y="451">sequenced execution</text>
+</g>
+</g></svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450" role="img" aria-labelledby="title desc">
+<title id="title">Concurrent and parallel execution</title><desc id="desc">A and B alternate on one CPU, while two CPUs can run A and B simultaneously.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Concurrent and parallel execution</text>
+<text x="32" y="100" font-size="21" font-weight="650" text-anchor="start" fill="#19334a">One CPU: interleaved execution</text>
+<text x="32" y="163" font-size="19" font-weight="650" text-anchor="start" fill="#19334a">CPU 0</text>
+<rect x="170" y="126" width="166" height="60" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="188" y="156" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">A</text>
+<rect x="350" y="126" width="166" height="60" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="368" y="156" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">B</text>
+<rect x="530" y="126" width="166" height="60" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="548" y="156" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">A</text>
+<rect x="710" y="126" width="166" height="60" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="728" y="156" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">B</text>
+<text x="32" y="250" font-size="21" font-weight="650" text-anchor="start" fill="#19334a">Two CPUs: parallel execution</text>
+<text x="32" y="313" font-size="19" font-weight="650" text-anchor="start" fill="#19334a">CPU 0</text>
+<rect x="170" y="276" width="706" height="56" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="188" y="306" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">A</text>
+<text x="32" y="387" font-size="19" font-weight="650" text-anchor="start" fill="#19334a">CPU 1</text>
+<rect x="170" y="350" width="706" height="56" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="188" y="380" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">B</text>
+<path d="M170 215 L876 215" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="524" y="209" font-size="17" font-weight="400" text-anchor="middle" fill="#486176">time</text>
+</g></svg>

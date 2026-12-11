@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+<title id="title">Copy-on-write during fork</title><desc id="desc">A private writable page is initially shared under write protection; a child write triggers separation.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="790" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">04  /  FORK AND MEMORY</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Copy-on-write during fork</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">A private writable page is initially shared under write protection; a child write triggers separation.</text>
+<rect x="32" y="161" width="352" height="510" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="50" y="179" width="33" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="59" y="199" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">1</text>
+<text x="97" y="201" font-size="19" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">AFTER FORK</text>
+<rect x="424" y="161" width="352" height="510" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="442" y="179" width="33" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="451" y="199" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">2</text>
+<text x="489" y="201" font-size="19" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">CHILD WRITES</text>
+<rect x="816" y="161" width="352" height="510" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="834" y="179" width="33" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="843" y="199" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">3</text>
+<text x="881" y="201" font-size="19" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">AFTER SEPARATION</text>
+<rect x="52" y="239" width="184" height="60" rx="5" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="66" y="265" font-size="20" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Parent PTE</text>
+<text x="66" y="288" font-size="17" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">read-only → X</text>
+<rect x="52" y="321" width="184" height="60" rx="5" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="66" y="347" font-size="20" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Child PTE</text>
+<text x="66" y="370" font-size="17" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">read-only → X</text>
+<path d="M236 269H326V402H208V421" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M236 269H326V402H208V421" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M236 351H286V402H208" fill="none" stroke="#087f83" stroke-width="2.2"/>
+<circle cx="208" cy="402" r="4.5" fill="#087f83"/>
+<rect x="96" y="424" width="224" height="139" rx="5" fill="white" stroke="#087f83" stroke-width="1.5"/>
+<text x="113" y="455" font-size="22" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Physical page X</text>
+<rect x="113" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="140" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="167" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="194" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="221" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="248" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<rect x="275" y="476" width="24" height="40" rx="1" fill="#e8f5f3" stroke="#c5ddd9" stroke-width="1.5"/>
+<text x="113" y="544" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">value = 10</text>
+<text x="52" y="609" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">One physical page.</text>
+<text x="52" y="639" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Two private mappings.</text>
+<rect x="444" y="242" width="312" height="63" rx="6" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="463" y="281" font-size="22" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">Child stores value = 15</text>
+<path d="M600 305V341" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M600 305V341" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<rect x="444" y="344" width="312" height="111" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M445 352V447" stroke="#b45a25" stroke-width="4"/>
+<text x="464" y="376" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Write-protection fault</text>
+<text x="464" y="409" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Kernel handles the write</text>
+<text x="464" y="438" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">to a copy-on-write page</text>
+<path d="M600 455V491" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M600 455V491" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="446" y="530" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Copy page if required;</text>
+<text x="446" y="563" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">update the child mapping;</text>
+<text x="446" y="596" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">retry the write.</text>
+<rect x="836" y="241" width="130" height="63" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="851" y="270" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Parent</text>
+<text x="851" y="293" font-size="17" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">→ page X</text>
+<path d="M966 272H990" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M966 272H990" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<rect x="993" y="230" width="155" height="113" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="1008" y="260" font-size="22" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Page X</text>
+<text x="1008" y="299" font-size="21" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">value 10</text>
+<rect x="836" y="421" width="130" height="63" rx="5" fill="#fff2e6" stroke="#b45a25" stroke-width="1.5"/>
+<text x="851" y="450" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Child</text>
+<text x="851" y="473" font-size="17" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">→ page Y</text>
+<path d="M966 452H990" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M966 452H990" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<rect x="993" y="410" width="155" height="113" rx="5" fill="#fff2e6" stroke="#b45a25" stroke-width="1.5"/>
+<text x="1008" y="440" font-size="22" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Page Y</text>
+<text x="1008" y="479" font-size="21" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">value 15</text>
+<text x="836" y="609" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Parent still sees 10.</text>
+<text x="836" y="639" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">Child now sees 15.</text>
+<path d="M384 400H421" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M384 400H421" fill="none" stroke="#182b45" stroke-width="2.2" marker-end="url(#ink)"/>
+<path d="M776 400H813" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M776 400H813" fill="none" stroke="#182b45" stroke-width="2.2" marker-end="url(#ink)"/>
+<text x="32" y="720" font-size="21" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Private-memory semantics hold from fork onward. Explicit shared mappings follow different rules.</text>
+<path d="M32 729L1168 729" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="763" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">The copying unit is a page, not one integer. The parent’s private object is unchanged by the child’s write.</text>
+</g></svg>

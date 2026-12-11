@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="815" viewBox="0 0 1200 815" role="img" aria-labelledby="title desc">
+<title id="title">Saving and restoring a thread context</title><desc id="desc">The kernel changes the running execution context. Application memory stays where it is.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="815" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">09  /  CONTEXT SWITCHING</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Saving and restoring a thread context</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">The kernel changes the running execution context. Application memory stays where it is.</text>
+<path d="M88 200L1102 200" stroke="#c4ceda" stroke-width="3" fill="none"/>
+<circle cx="100" cy="200" r="23" fill="#087f83"/>
+<text x="100" y="208" font-size="23" font-weight="650" fill="white" text-anchor="middle" letter-spacing="0">1</text>
+<text x="100" y="163" font-size="18" font-weight="650" fill="#5b6b80" text-anchor="middle" letter-spacing="0">A EXECUTES</text>
+<circle cx="600" cy="200" r="23" fill="#3d5ca8"/>
+<text x="600" y="208" font-size="23" font-weight="650" fill="white" text-anchor="middle" letter-spacing="0">2</text>
+<text x="600" y="163" font-size="18" font-weight="650" fill="#5b6b80" text-anchor="middle" letter-spacing="0">KERNEL SWITCHES</text>
+<circle cx="1100" cy="200" r="23" fill="#087f83"/>
+<text x="1100" y="208" font-size="23" font-weight="650" fill="white" text-anchor="middle" letter-spacing="0">3</text>
+<text x="1100" y="163" font-size="18" font-weight="650" fill="#5b6b80" text-anchor="middle" letter-spacing="0">B RESUMES</text>
+<rect x="32" y="252" width="334" height="175" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="32" y="252" width="334" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M32 304L366 304" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="48" y="285" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">CPU context · A</text>
+<text x="48" y="331" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IP</text>
+<text x="157" y="331" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">next in A</text>
+<path d="M44 345L354 345" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="48" y="372" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">SP</text>
+<text x="157" y="372" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">stack A</text>
+<path d="M44 386L354 386" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="48" y="413" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">regs</text>
+<text x="157" y="413" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">values A</text>
+<rect x="835" y="252" width="333" height="175" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="835" y="252" width="333" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M835 304L1168 304" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="851" y="285" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">CPU context · B</text>
+<text x="851" y="331" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IP</text>
+<text x="960" y="331" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">next in B</text>
+<path d="M847 345L1156 345" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="851" y="372" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">SP</text>
+<text x="960" y="372" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">stack B</text>
+<path d="M847 386L1156 386" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="851" y="413" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">regs</text>
+<text x="960" y="413" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">values B</text>
+<rect x="457" y="252" width="288" height="181" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M458 260V425" stroke="#3d5ca8" stroke-width="4"/>
+<text x="477" y="284" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Scheduler + switch</text>
+<text x="477" y="317" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Save A’s continuation</text>
+<text x="477" y="346" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Select runnable task B</text>
+<text x="477" y="375" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Restore B’s continuation</text>
+<path d="M366 337H454" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M366 337H454" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<path d="M745 337H832" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M745 337H832" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<rect x="32" y="485" width="334" height="82" rx="6" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="50" y="516" font-size="22" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">Task A saved state</text>
+<text x="50" y="548" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Retained for a later resume</text>
+<rect x="835" y="485" width="333" height="82" rx="6" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="853" y="516" font-size="22" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">Task B saved state</text>
+<text x="853" y="548" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Previously preserved context</text>
+<path d="M199 427V482" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M199 427V482" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="216" y="463" font-size="18" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">save</text>
+<path d="M1001 485V430" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M1001 485V430" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="1020" y="463" font-size="18" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">restore</text>
+<rect x="32" y="610" width="550" height="119" rx="7" fill="#e8f5f3" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="52" y="644" font-size="23" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">A.mm == B.mm</text>
+<text x="52" y="680" font-size="21" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Same address space; keep its mappings.</text>
+<text x="52" y="709" font-size="18" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Typical switch between sibling threads.</text>
+<rect x="608" y="610" width="560" height="119" rx="7" fill="#edf1fc" stroke="#bdc9e6" stroke-width="1.5"/>
+<text x="628" y="644" font-size="23" font-weight="650" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">A.mm != B.mm</text>
+<text x="628" y="680" font-size="21" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Switch the active address-space context.</text>
+<text x="628" y="709" font-size="18" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Tagged TLB entries may remain cached.</text>
+<path d="M32 754L1168 754" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="788" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">No heap or user-stack copy is part of a context switch. Cache and TLB locality affect the observed cost.</text>
+</g></svg>

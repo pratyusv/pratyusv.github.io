@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" role="img" aria-labelledby="title desc">
+<title id="title">Process workers with bounded thread pools</title><desc id="desc">Two worker processes each contain an event loop, bounded queue, and thread pool. A process supervisor can restart a failed worker.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Process workers with bounded thread pools</text>
+<rect x="32" y="81" width="896" height="68" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="111" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Supervisor: start, observe, and restart process workers</text>
+<rect x="32" y="199" width="432" height="240" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="229" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Process A</text>
+<rect x="50" y="251" width="164" height="124" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="68" y="281" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Event loop</text>
+<text x="68" y="310" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Connections</text>
+<text x="68" y="337" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Nonblocking I/O</text>
+<rect x="254" y="251" width="190" height="74" rx="3" fill="#e1eaf2" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="272" y="281" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Bounded queue</text>
+<rect x="254" y="351" width="190" height="62" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="272" y="381" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread pool</text>
+<path d="M214 286 L251 286" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M349 325 L349 348" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M248 149 L248 196" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="496" y="199" width="432" height="240" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="514" y="229" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Process B</text>
+<rect x="514" y="251" width="164" height="124" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="532" y="281" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Event loop</text>
+<text x="532" y="310" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Connections</text>
+<text x="532" y="337" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Nonblocking I/O</text>
+<rect x="718" y="251" width="190" height="74" rx="3" fill="#e1eaf2" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="736" y="281" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Bounded queue</text>
+<rect x="718" y="351" width="190" height="62" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="736" y="381" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread pool</text>
+<path d="M678 286 L715 286" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M813 325 L813 348" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M712 149 L712 196" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+</g></svg>

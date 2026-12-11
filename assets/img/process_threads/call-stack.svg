@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+<title id="title">Function invocation and stack state</title><desc id="desc">One execution path enters main, calls twice, returns with 42, and prints. A conceptual stack holds main below twice.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Function invocation and stack state</text>
+<rect x="32" y="94" width="210" height="94" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="124" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">main()</text>
+<text x="50" y="153" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">call twice(21)</text>
+<rect x="270" y="94" width="210" height="94" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="288" y="124" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">twice(21)</text>
+<text x="288" y="153" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">result = 42</text>
+<rect x="508" y="94" width="210" height="94" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="526" y="124" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">main() resumes</text>
+<text x="526" y="153" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">answer = 42</text>
+<path d="M242 140 L267 140" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M480 140 L505 140" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="752" y="94" width="176" height="94" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="770" y="124" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">output</text>
+<text x="770" y="153" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">42</text>
+<path d="M718 140 L749 140" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="32" y="245" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Conceptual call stack while inside twice:</text>
+<rect x="480" y="222" width="310" height="60" rx="3" fill="#e1eaf2" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="498" y="252" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">twice: value, result</text>
+<rect x="480" y="292" width="310" height="60" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="498" y="322" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">main: return destination</text>
+<path d="M830 320 L830 235" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="882" y="282" font-size="17" font-weight="400" text-anchor="middle" fill="#486176">newer</text>
+</g></svg>

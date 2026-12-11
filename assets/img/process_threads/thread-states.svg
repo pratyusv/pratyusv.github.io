@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="795" viewBox="0 0 1200 795" role="img" aria-labelledby="title desc">
+<title id="title">Runnable, running, and waiting</title><desc id="desc">Wakeup changes eligibility. Dispatch assigns execution time; preemption takes that time away.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="795" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">08  /  SCHEDULER STATE</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Runnable, running, and waiting</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Wakeup changes eligibility. Dispatch assigns execution time; preemption takes that time away.</text>
+<rect x="32" y="151" width="1136" height="320" rx="10" fill="#f6f9fc" stroke="#b8c6d5" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="54" y="168" width="249" height="28" rx="4" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="63" y="188" font-size="15" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="0.6">LINUX: TASK_RUNNING</text>
+<rect x="66" y="227" width="334" height="193" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M67 235V412" stroke="#3d5ca8" stroke-width="4"/>
+<text x="86" y="259" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">RUNNABLE</text>
+<text x="86" y="292" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Eligible for CPU time</text>
+<text x="86" y="321" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Waiting in scheduling queues</text>
+<rect x="84" y="362" width="91" height="33" rx="3" fill="white" stroke="#bcc9e4" stroke-width="1.5"/>
+<text x="91" y="384" font-size="15" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TID 4200</text>
+<rect x="183" y="362" width="91" height="33" rx="3" fill="white" stroke="#bcc9e4" stroke-width="1.5"/>
+<text x="190" y="384" font-size="15" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TID 4201</text>
+<rect x="282" y="362" width="91" height="33" rx="3" fill="white" stroke="#bcc9e4" stroke-width="1.5"/>
+<text x="289" y="384" font-size="15" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TID 5300</text>
+<rect x="796" y="227" width="334" height="193" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M797 235V412" stroke="#087f83" stroke-width="4"/>
+<text x="816" y="259" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">RUNNING</text>
+<text x="816" y="292" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Currently executing</text>
+<text x="816" y="321" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">on a logical CPU</text>
+<rect x="818" y="357" width="288" height="39" rx="4" fill="white" stroke="#b5d5d3" stroke-width="1.5"/>
+<text x="833" y="384" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">CPU → current task</text>
+<path d="M400 276H793" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M400 276H793" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<text x="600" y="260" font-size="20" font-weight="400" fill="#087f83" text-anchor="middle" letter-spacing="0">scheduler dispatches</text>
+<path d="M796 369H403" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M796 369H403" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<text x="600" y="401" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="middle" letter-spacing="0">preempted / yields</text>
+<rect x="425" y="551" width="350" height="142" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M426 559V685" stroke="#b45a25" stroke-width="4"/>
+<text x="445" y="583" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">WAITING</text>
+<text x="445" y="616" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Needs I/O, a lock, or a timer</text>
+<text x="445" y="645" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">No CPU use while asleep</text>
+<path d="M964 420V623H778" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M964 420V623H778" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="985" y="500" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0">blocks</text>
+<path d="M425 623H231V423" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M425 623H231V423" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<text x="66" y="533" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0">event / wakeup</text>
+<text x="436" y="724" font-size="20" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0">Wakeup → runnable → later dispatch</text>
+<path d="M32 734L1168 734" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="768" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">One blocked thread does not automatically block sibling threads. Dependencies can still prevent progress.</text>
+</g></svg>

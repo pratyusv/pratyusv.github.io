@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title desc">
+<title id="title">Inside a single-threaded process</title><desc id="desc">Kernel objects describe the process; application storage occupies its virtual address space.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="850" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">01  /  PROCESS LAYOUT</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Inside a single-threaded process</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Kernel objects describe the process; application storage occupies its virtual address space.</text>
+<rect x="32" y="147" width="1136" height="343" rx="10" fill="#f3f6fa" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="54" y="180" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="1">KERNEL OBJECTS</text>
+<rect x="56" y="201" width="335" height="247" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="201" width="335" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M56 253L391 253" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="234" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">task_struct · TID 4200</text>
+<text x="72" y="280" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="181" y="280" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 292L379 292" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="319" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="319" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;memory</text>
+<path d="M68 331L379 331" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="358" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="358" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;fds</text>
+<path d="M68 370L379 370" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="397" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">stack</text>
+<text x="181" y="397" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&amp;kstack</text>
+<path d="M68 409L379 409" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="436" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">thread</text>
+<text x="181" y="436" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">saved state</text>
+<rect x="508" y="219" width="270" height="110" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M509 227V321" stroke="#087f83" stroke-width="4"/>
+<text x="528" y="251" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">mm_struct</text>
+<text x="528" y="284" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Mappings + page tables</text>
+<rect x="869" y="219" width="275" height="110" rx="8" fill="#edf1fc" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M870 227V321" stroke="#3d5ca8" stroke-width="4"/>
+<text x="889" y="251" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">files_struct</text>
+<text x="889" y="284" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Descriptor table</text>
+<rect x="508" y="374" width="270" height="77" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M509 382V443" stroke="#b45a25" stroke-width="4"/>
+<text x="528" y="406" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Kernel stack</text>
+<text x="528" y="435" font-size="18" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Per-task kernel storage</text>
+<path d="M391 312H446V274H505" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M391 312H446V274H505" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<path d="M391 351H470V349H839V274H866" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M391 351H470V349H839V274H866" fill="none" stroke="#3d5ca8" stroke-width="2.2" marker-end="url(#blue)"/>
+<path d="M391 390H446V410H505" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M391 390H446V410H505" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<rect x="32" y="553" width="1136" height="217" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="54" y="588" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="1">USER VIRTUAL ADDRESS SPACE</text>
+<text x="54" y="617" font-size="19" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Mappings, not a fixed physical-memory layout</text>
+<path d="M778 274H807V524H600V550" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M778 274H807V524H600V550" fill="none" stroke="#087f83" stroke-width="2.2" marker-end="url(#teal)"/>
+<text x="826" y="523" font-size="18" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0">mm describes these mappings</text>
+<rect x="56" y="638" width="164" height="100" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="70" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Code</text>
+<text x="70" y="709" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">r-x</text>
+<rect x="237" y="638" width="164" height="100" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="251" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Globals</text>
+<text x="251" y="709" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<rect x="418" y="638" width="164" height="100" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="432" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Heap</text>
+<text x="432" y="709" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<rect x="599" y="638" width="164" height="100" rx="5" fill="#e8f5f3" stroke="#087f83" stroke-width="1.5"/>
+<text x="613" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">File maps</text>
+<text x="613" y="709" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">varies</text>
+<rect x="780" y="638" width="164" height="100" rx="5" fill="#fff2e6" stroke="#b45a25" stroke-width="1.5"/>
+<text x="794" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">User stack</text>
+<text x="794" y="709" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<rect x="961" y="638" width="164" height="100" rx="5" fill="#fff2e6" stroke="#b45a25" stroke-width="1.5"/>
+<text x="975" y="672" font-size="21" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">TLS</text>
+<text x="975" y="709" font-size="20" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rw-</text>
+<path d="M32 789L1168 789" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="823" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">One task has its own execution state. Its pointers reach separately managed kernel resources.</text>
+</g></svg>

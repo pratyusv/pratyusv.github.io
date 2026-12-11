@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc"><title id="title">Moving changes the owner; the array stays in place</title><desc id="desc">Before moving, source owns the array. After moving, source is empty and destination owns that same array.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087e80"/></marker></defs><rect width="1000" height="380" rx="12" fill="#f8fafc"/><g font-family="system-ui, -apple-system, sans-serif" fill="#203047">
+<text x="32" y="43" font-size="25" font-weight="650">Moving changes the owner; the array stays in place</text>
+<text x="32" y="91" font-size="17" fill="#52647a">BEFORE</text>
+<rect x="50" y="115" width="220" height="85" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="66" y="142" font-size="20" fill="#203047">source</text>
+<text x="66" y="175" font-size="17" fill="#52647a">data = P   size = 3</text>
+<text x="700" y="113" font-size="17" fill="#087e80">Allocation P</text>
+<rect x="700" y="126" width="230" height="64" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="728" y="166" font-size="22" fill="#203047">10     20     30</text>
+<path d="M270 157 L688 157" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="32" y="258" font-size="17" fill="#52647a">AFTER</text>
+<rect x="50" y="280" width="220" height="85" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="66" y="307" font-size="20" fill="#203047">source</text>
+<text x="66" y="340" font-size="17" fill="#52647a">data = nullptr   size = 0</text>
+<rect x="350" y="280" width="220" height="85" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="366" y="307" font-size="20" fill="#203047">destination</text>
+<text x="366" y="340" font-size="17" fill="#52647a">data = P   size = 3</text>
+<text x="700" y="278" font-size="17" fill="#087e80">Same allocation P</text>
+<rect x="700" y="291" width="230" height="64" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="728" y="331" font-size="22" fill="#203047">10     20     30</text>
+<path d="M570 322 L688 322" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+</g></svg>

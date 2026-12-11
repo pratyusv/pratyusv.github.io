@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+<title id="title">False sharing and cache-line placement</title>
+<desc id="desc">Two cores write separate counters. When the counters share a cache line, writes require coherence coordination for that line. Distinct lines allow independent writable ownership.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="440" fill="white"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650">False sharing and cache-line placement</text>
+<rect x="32" y="80" width="430" height="330" rx="3" fill="#f8fafc" stroke="#b6c6d2"/>
+<rect x="498" y="80" width="430" height="330" rx="3" fill="#f8fafc" stroke="#b6c6d2"/>
+<g font-size="20" font-weight="650">
+<text x="50" y="113">Counters share one cache line</text>
+<text x="516" y="113">Counters occupy separate lines</text>
+</g>
+<g fill="white" stroke="#b6c6d2" stroke-width="1.6">
+<rect x="50" y="146" width="170" height="65" rx="3"/>
+<rect x="274" y="146" width="170" height="65" rx="3"/>
+<rect x="516" y="146" width="170" height="65" rx="3"/>
+<rect x="740" y="146" width="170" height="65" rx="3"/>
+</g>
+<g font-size="20" font-weight="650">
+<text x="68" y="185">Core A</text><text x="292" y="185">Core B</text>
+<text x="534" y="185">Core A</text><text x="758" y="185">Core B</text>
+</g>
+<g stroke="#59768c" stroke-width="2.2" fill="none" marker-end="url(#arrow)">
+<path d="M135 211V274"/><path d="M359 211V274"/>
+<path d="M601 211V274"/><path d="M825 211V274"/>
+</g>
+<g font-size="17" fill="#486176"><text x="149" y="249">write x</text><text x="373" y="249">write y</text><text x="615" y="249">write x</text><text x="839" y="249">write y</text></g>
+<rect x="70" y="278" width="354" height="62" rx="3" fill="#e1eaf2" stroke="#59768c" stroke-width="1.6"/>
+<path d="M247 278V340" stroke="#59768c"/>
+<rect x="516" y="278" width="170" height="62" rx="3" fill="#edf2f7" stroke="#59768c" stroke-width="1.6"/>
+<rect x="740" y="278" width="170" height="62" rx="3" fill="#f3f6f9" stroke="#59768c" stroke-width="1.6"/>
+<g font-size="21" text-anchor="middle"><text x="158" y="316">x</text><text x="335" y="316">y</text><text x="601" y="316">x</text><text x="825" y="316">y</text></g>
+<g font-size="18" text-anchor="middle" fill="#486176"><text x="247" y="378">One coherence unit for both writes</text><text x="713" y="378">Independent writable cache lines</text></g>
+</g></svg>

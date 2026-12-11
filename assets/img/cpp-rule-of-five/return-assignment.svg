@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="450" viewBox="0 0 1100 450" role="img" aria-labelledby="title desc">
+<title id="title">Assigning a returned Buffer to an existing object</title>
+<desc id="desc">First the function constructs a result owning a new array. Move assignment releases b's old array and transfers the new array to b. Finally the empty result is destroyed.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#087e80"/></marker></defs>
+<rect width="1100" height="450" rx="12" fill="#f8fafc"/>
+<g font-family="system-ui, -apple-system, sans-serif" fill="#203047">
+<text x="30" y="43" font-size="26" font-weight="650">b = make_buffer(): returning and assigning are separate steps</text>
+<rect x="30" y="80" width="320" height="335" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="46" y="118" font-size="22" fill="#203047">1  Construct result</text>
+<rect x="50" y="145" width="280" height="65" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="66" y="172" font-size="20" fill="#203047">temporary result</text>
+<text x="66" y="197" font-size="17" fill="#52647a">data = P, size = 3</text>
+<path d="M190 211 V251" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="50" y="264" width="280" height="50" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="78" y="297" font-size="21" fill="#203047">P → [ 0, 0, 0 ]</text>
+<text x="46" y="354" font-size="17" fill="#52647a">b still owns its old array.</text>
+<text x="46" y="383" font-size="17" fill="#52647a">The result owns the new array.</text>
+<rect x="390" y="80" width="320" height="335" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="406" y="118" font-size="22" fill="#203047">2  Move-assign to b</text>
+<rect x="410" y="145" width="280" height="65" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="426" y="172" font-size="20" fill="#203047">b</text>
+<text x="426" y="197" font-size="17" fill="#52647a">data = P, size = 3</text>
+<path d="M550 211 V251" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="410" y="264" width="280" height="50" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="438" y="297" font-size="21" fill="#203047">P → [ 0, 0, 0 ]</text>
+<text x="406" y="354" font-size="17" fill="#52647a">Move assignment releases</text>
+<text x="406" y="383" font-size="17" fill="#52647a">b’s old array and takes P.</text>
+<rect x="750" y="80" width="320" height="335" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="766" y="118" font-size="22" fill="#203047">3  Destroy result</text>
+<rect x="770" y="145" width="280" height="65" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="786" y="172" font-size="20" fill="#203047">b</text>
+<text x="786" y="197" font-size="17" fill="#52647a">data = P, size = 3</text>
+<path d="M910 211 V251" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="770" y="264" width="280" height="50" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="798" y="297" font-size="21" fill="#203047">P → [ 0, 0, 0 ]</text>
+<text x="766" y="354" font-size="17" fill="#52647a">The empty temporary is destroyed.</text>
+<text x="766" y="383" font-size="17" fill="#52647a">b keeps ownership of P.</text>
+</g></svg>

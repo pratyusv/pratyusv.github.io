@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+<title id="title">Process resources and thread contexts</title><desc id="desc">Two isolated processes contain three execution paths in total. Threads inside process A share its resources.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Process resources and thread contexts</text>
+<rect x="32" y="78" width="432" height="324" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="108" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Process A</text>
+<rect x="52" y="130" width="392" height="79" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="70" y="160" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Address space + file descriptor table</text>
+<rect x="52" y="246" width="155" height="56" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="70" y="276" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread 1</text>
+<path d="M225 274 L410 274" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="52" y="328" width="155" height="56" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="70" y="358" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread 2</text>
+<path d="M225 356 L410 356" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="496" y="78" width="432" height="324" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="514" y="108" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Process B</text>
+<rect x="516" y="130" width="392" height="79" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="534" y="160" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Address space + file descriptor table</text>
+<rect x="516" y="246" width="155" height="56" rx="3" fill="white" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="534" y="276" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread 1</text>
+<path d="M689 274 L874 274" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="516" y="360" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">One initial execution path</text>
+</g></svg>

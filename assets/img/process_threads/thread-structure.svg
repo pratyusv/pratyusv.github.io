@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title desc">
+<title id="title">New-thread state: stack, TLS, and shared code</title><desc id="desc">The library prepares a stack and TLS; the kernel creates a task with a separate kernel stack.</desc>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182b45"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087f83"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b45a25"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3d5ca8"/></marker>
+</defs>
+<rect width="1200" height="840" fill="#fbfcfe"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#182b45">
+<text x="32" y="30" font-size="16" font-weight="650" fill="#087f83" text-anchor="start" letter-spacing="1.7">07  /  THREAD STARTUP STATE</text>
+<text x="32" y="76" font-size="32" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">New-thread state: stack, TLS, and shared code</text>
+<text x="32" y="111" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">The library prepares a stack and TLS; the kernel creates a task with a separate kernel stack.</text>
+<rect x="32" y="150" width="1136" height="597" rx="10" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<text x="56" y="189" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="1">KERNEL</text>
+<text x="674" y="189" font-size="17" font-weight="650" fill="#5b6b80" text-anchor="start" letter-spacing="0.6">USER ADDRESS SPACE · SHARED WITH CREATOR</text>
+<path d="M630 170L630 724" stroke="#b8c6d5" stroke-width="1.4" fill="none" stroke-dasharray="6 6"/>
+<rect x="56" y="215" width="416" height="178" rx="8" fill="white" stroke="#b8c6d5" stroke-width="1.5"/>
+<rect x="56" y="215" width="416" height="52" rx="8" fill="#fff2e6" stroke="none" stroke-width="1.5"/>
+<path d="M56 267L472 267" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="72" y="248" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">New task · TID 4201</text>
+<text x="72" y="294" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tgid</text>
+<text x="181" y="294" font-size="20" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4200</text>
+<path d="M68 309L460 309" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="336" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">mm</text>
+<text x="181" y="336" font-size="20" font-weight="400" fill="#087f83" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">existing mm</text>
+<path d="M68 351L460 351" stroke="#e5eaf0" stroke-width="1.4" fill="none"/>
+<text x="72" y="378" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">files</text>
+<text x="181" y="378" font-size="20" font-weight="400" fill="#3d5ca8" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">existing files</text>
+<rect x="56" y="447" width="416" height="92" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M57 455V531" stroke="#b45a25" stroke-width="4"/>
+<text x="76" y="479" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Own kernel stack</text>
+<text x="76" y="512" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Kernel execution and saved state</text>
+<rect x="56" y="581" width="416" height="123" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M57 589V696" stroke="#b45a25" stroke-width="4"/>
+<text x="76" y="613" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Execution context · simplified</text>
+<text x="76" y="646" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">IP → current code position</text>
+<text x="76" y="675" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">SP → current user stack position</text>
+<rect x="674" y="215" width="466" height="122" rx="8" fill="#e8f5f3" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M675 223V329" stroke="#087f83" stroke-width="4"/>
+<text x="694" y="247" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">Existing executable mapping</text>
+<text x="694" y="280" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Library startup → application function</text>
+<text x="694" y="309" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">No duplicate executable mapping</text>
+<rect x="674" y="389" width="466" height="181" rx="8" fill="#fff2e6" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="694" y="424" font-size="23" font-weight="650" fill="#b45a25" text-anchor="start" letter-spacing="0">New user-stack region</text>
+<text x="694" y="453" font-size="18" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Illustrative frames after startup</text>
+<rect x="694" y="468" width="426" height="36" rx="3" fill="white" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="708" y="493" font-size="19" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Library startup / return state</text>
+<rect x="694" y="511" width="426" height="36" rx="3" fill="white" stroke="#dfbfaa" stroke-width="1.5"/>
+<text x="708" y="536" font-size="19" font-weight="400" fill="#182b45" text-anchor="start" letter-spacing="0">Application function / stack locals</text>
+<rect x="674" y="617" width="466" height="87" rx="8" fill="#fff2e6" stroke="#b8c6d5" stroke-width="1.5"/>
+<path d="M675 625V696" stroke="#b45a25" stroke-width="4"/>
+<text x="694" y="649" font-size="23" font-weight="650" fill="#182b45" text-anchor="start" letter-spacing="0">New TLS region</text>
+<text x="694" y="682" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Separate thread_local instances</text>
+<path d="M472 619H575V277H671" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M472 619H575V277H671" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="491" y="264" font-size="19" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IP</text>
+<path d="M472 664H590V529H671" fill="none" stroke="#fbfcfe" stroke-width="6"/>
+<path d="M472 664H590V529H671" fill="none" stroke="#b45a25" stroke-width="2.2" marker-end="url(#orange)"/>
+<text x="602" y="515" font-size="19" font-weight="400" fill="#b45a25" text-anchor="start" letter-spacing="0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">SP</text>
+<path d="M32 779L1168 779" stroke="#b8c6d5" stroke-width="1.4" fill="none"/>
+<text x="32" y="813" font-size="20" font-weight="400" fill="#5b6b80" text-anchor="start" letter-spacing="0">Each thread gets distinct call state. Its code, heap, and global objects remain in the shared address space.</text>
+</g></svg>

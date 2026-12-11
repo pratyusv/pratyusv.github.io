@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+<title id="title">Per-thread state in a shared address space</title><desc id="desc">Two threads have individual registers, stack regions, and thread-local objects. Both stacks and the heap are in one address space.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#59768c"/></marker></defs>
+<rect width="960" height="100%" rx="0" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#19334a">
+<text x="32" y="43" font-size="26" font-weight="650" text-anchor="start" fill="#19334a">Per-thread state in a shared address space</text>
+<rect x="32" y="78" width="896" height="355" rx="3" fill="#f8fafc" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="50" y="108" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">One process: shared memory, distinct execution state</text>
+<rect x="58" y="137" width="270" height="191" rx="3" fill="#edf2f7" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="76" y="167" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread A</text>
+<text x="76" y="196" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Own registers</text>
+<text x="76" y="223" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Stack A</text>
+<text x="76" y="250" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">TLS instance A</text>
+<rect x="632" y="137" width="270" height="191" rx="3" fill="#f3f6f9" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="650" y="167" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Thread B</text>
+<text x="650" y="196" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Own registers</text>
+<text x="650" y="223" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Stack B</text>
+<text x="650" y="250" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">TLS instance B</text>
+<rect x="367" y="169" width="226" height="120" rx="3" fill="#e1eaf2" stroke="#b6c6d2" stroke-width="1.6"/>
+<text x="385" y="199" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">Globals + heap</text>
+<text x="385" y="228" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">Objects accessible</text>
+<text x="385" y="255" font-size="18" font-weight="400" text-anchor="start" fill="#19334a">to both threads</text>
+<path d="M328 229 L364 229" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M632 229 L596 229" fill="none" stroke="#59768c" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="58" y="375" font-size="20" font-weight="650" text-anchor="start" fill="#19334a">A reference can also let A access an object on stack B.</text>
+</g></svg>

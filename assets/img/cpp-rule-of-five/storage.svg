@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300" role="img" aria-labelledby="title desc"><title id="title">The object and its array occupy separate storage</title><desc id="desc">A local Buffer object holds a pointer and size. Its pointer refers to three integers on the heap.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087e80"/></marker></defs><rect width="1000" height="300" rx="12" fill="#f8fafc"/><g font-family="system-ui, -apple-system, sans-serif" fill="#203047">
+<text x="32" y="43" font-size="25" font-weight="650">The object and its array occupy separate storage</text>
+<text x="50" y="91" font-size="16" fill="#52647a">LOCAL OBJECT</text>
+<text x="620" y="91" font-size="16" fill="#52647a">HEAP / DYNAMIC STORAGE</text>
+<rect x="50" y="120" width="220" height="85" rx="8" fill="#fff" stroke="#b9c6d5" stroke-width="1.5"/>
+<text x="66" y="147" font-size="20" fill="#203047">values</text>
+<text x="66" y="180" font-size="17" fill="#52647a">data = P   size = 3</text>
+<text x="620" y="119" font-size="17" fill="#087e80">Owned array</text>
+<rect x="620" y="132" width="230" height="64" rx="8" fill="#eaf6f3" stroke="#087e80" stroke-width="1.5"/>
+<text x="648" y="172" font-size="22" fill="#203047">10     20     30</text>
+<path d="M270 169 L608 169" fill="none" stroke="#087e80" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="50" y="260" font-size="19" fill="#52647a">The constructor initializes the object; new[] allocates its array.</text>
+</g></svg>
