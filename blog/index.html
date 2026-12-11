@@ -2,28 +2,44 @@
 layout: single
 title: Blog
 permalink: /blog/
-author_profile: true
+author_profile: false
+blog_index: true
 ---
 
 <div class="blog-index">
+  <p class="blog-intro">Notes on distributed systems, software design, and C++. Browse by subject below.</p>
+  <nav class="blog-topics" aria-label="Blog topics">
+    {% for section in site.data.blog_sections %}
+      {% assign section_posts = site.posts | where: "section", section.key %}
+      {% if section_posts.size > 0 %}
+        <a href="#{{ section.key }}">{{ section.title }} <span>{{ section_posts.size }}</span></a>
+      {% endif %}
+    {% endfor %}
+  </nav>
   {% for section in site.data.blog_sections %}
     {% assign section_posts = site.posts | where: "section", section.key %}
     {% if section_posts.size > 0 %}
       <section id="{{ section.key }}" class="blog-section">
         <h2>{{ section.title }}</h2>
-
-        <ol class="blog-post-list">
-          {% for post in section_posts %}
-            <li>
-              <article>
-                {% if post.date %}
-                  <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
-                {% endif %}
-                <a href="{{ post.url | relative_url }}" rel="permalink">{{ post.title }}</a>
-              </article>
-            </li>
-          {% endfor %}
-        </ol>
+        <p class="blog-section-description">{{ section.description }}</p>
+        {% assign guides = section_posts | where: "blog_guide", true %}
+        {% for post in guides %}
+          <p class="blog-guide">Start here: <a href="{{ post.url | relative_url }}">{{ post.title }}</a></p>
+        {% endfor %}
+        {% assign articles = section_posts | where_exp: "post", "post.blog_guide != true" %}
+        {% assign groups = articles | group_by: "topic" | sort: "name" %}
+        {% for group in groups %}
+          {% if group.name != "" %}<h3 class="blog-group-title">{{ group.name }}</h3>{% endif %}
+          {% assign sorted_posts = group.items | sort_natural: "title" %}
+          <ul class="blog-post-list">
+            {% for post in sorted_posts %}
+              <li>
+                <a href="{{ post.url | relative_url }}" rel="permalink">{{ post.list_title | default: post.title }}</a>
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
       </section>
     {% endif %}
   {% endfor %}
