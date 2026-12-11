@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, stl, containers, iterators, invalidation]
+topic: "Containers & Iterators"
 ---
 
 ## Overview

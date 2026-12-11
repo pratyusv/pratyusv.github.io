@@ -8,11 +8,13 @@ tags: [sharding, partitioning, consistent-hashing, distributed-systems, database
 categories: ['Distributed Systems Components']
 redirect_from:
   - /blog/2021/cs/
+topic: "Coordination & Partitioning"
+list_title: "Sharding"
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## The Moment One Storage Node Is Not Enough
+### The Moment One Storage Node Is Not Enough
 
 A single storage node has a simple ownership model:
 
@@ -51,7 +53,7 @@ The division creates a new distributed-systems problem:
 
 That question is the core of sharding.
 
-## Sharding Is More Than Hashing
+### Sharding Is More Than Hashing
 
 Choosing a hash function is only one part of the design. A complete sharded
 system needs to answer:
@@ -72,9 +74,9 @@ rebalancing and operational failure.
 
 ---
 
-# 2. A Precise Model
+## 2. A Precise Model
 
-## Partition, Shard, Replica, and Node
+### Partition, Shard, Replica, and Node
 
 These terms are often used interchangeably even though they describe different
 things.
@@ -109,7 +111,7 @@ both sharded and replicated
 
 Production databases normally combine both.
 
-## The Placement Function
+### The Placement Function
 
 Let:
 
@@ -132,7 +134,7 @@ of that owner run.
 Separating them is powerful. A partition can move from node A to node D without
 changing which keys belong to the partition.
 
-## Four Core Invariants
+### Four Core Invariants
 
 At any committed metadata version, a useful partition map should provide:
 
@@ -150,7 +152,7 @@ current routing decisions can be distinguished.
 Balance and bounded movement are desired properties, but the four invariants
 are correctness properties.
 
-## Measuring Balance and Movement
+### Measuring Balance and Movement
 
 For load `L_i` assigned to shard `i`, a simple skew measure is:
 
@@ -183,9 +185,9 @@ balanced traffic.
 
 ---
 
-# 3. Routing Architecture
+## 3. Routing Architecture
 
-## The Data Path
+### The Data Path
 
 Every operation needs a routing decision before local storage can execute it:
 
@@ -213,7 +215,7 @@ The destination may be selected by:
 The common path should normally use local cached metadata rather than
 synchronously consulting a control-plane service for every request.
 
-## The Control Plane
+### The Control Plane
 
 The control plane manages:
 
@@ -238,7 +240,7 @@ The data plane consumes that snapshot. This is the same architectural
 separation seen in load balancers and distributed caches: coordination changes
 the map; ordinary requests use it locally.
 
-## Client-Side, Proxy, and Coordinator Routing
+### Client-Side, Proxy, and Coordinator Routing
 
 **Client-side routing** gives the shortest path and removes a proxy hop. Clients
 must implement metadata refresh, retries, and topology-change behavior.
@@ -254,9 +256,9 @@ No choice removes routing metadata. It only changes who owns its complexity.
 
 ---
 
-# 4. Choosing the Partition Key
+## 4. Choosing the Partition Key
 
-## The Partition Key Defines Locality
+### The Partition Key Defines Locality
 
 The partition key determines which data can live and execute together. Consider
 events keyed as:
@@ -281,7 +283,7 @@ to distribute, but a long time-range query fans out across several partitions.
 Partition-key design chooses which operation is local and which operation must
 coordinate.
 
-## Cardinality
+### Cardinality
 
 A partition key needs enough distinct values to create useful parallelism.
 
@@ -297,7 +299,7 @@ current date
 If there are three status values, the system cannot distribute that dimension
 across hundreds of shards without adding another key component.
 
-## Stability
+### Stability
 
 Changing a partition key usually requires moving or rewriting data. Prefer
 attributes that do not change during the record's lifetime.
@@ -306,7 +308,7 @@ For example, sharding user records by current country creates migration work
 when users move and makes identity lookups depend on mutable state. Sharding by
 stable user ID avoids that ownership change.
 
-## Locality Versus Distribution
+### Locality Versus Distribution
 
 Two objectives compete:
 
@@ -322,9 +324,9 @@ load.
 
 ---
 
-# 5. Range Partitioning
+## 5. Range Partitioning
 
-## Ordered Boundaries
+### Ordered Boundaries
 
 Range partitioning assigns contiguous key intervals:
 
@@ -365,7 +367,7 @@ assert owners.locate(9_000) == "P3"
 
 With `p` partitions, lookup is `O(log p)`.
 
-## Why Ranges Are Useful
+### Why Ranges Are Useful
 
 Related keys remain adjacent. A query:
 
@@ -389,7 +391,7 @@ can become:
 [1500, 2000)
 ~~~
 
-## The Moving-Frontier Hotspot
+### The Moving-Frontier Hotspot
 
 Monotonically increasing keys concentrate new writes at the end:
 
@@ -417,9 +419,9 @@ Each mitigation increases read fanout for queries that do not know the prefix.
 
 ---
 
-# 6. Hash Partitioning
+## 6. Hash Partitioning
 
-## Hash First, Then Assign
+### Hash First, Then Assign
 
 Hash partitioning transforms the partition key into a uniform-looking value:
 
@@ -440,7 +442,7 @@ partition = slot_map[slot]
 
 The key-to-slot function remains fixed while slots move between shards.
 
-## What Hashing Gives Up
+### What Hashing Gives Up
 
 Hash order is not application order. A query over:
 
@@ -468,7 +470,7 @@ PRIMARY KEY ((user_id), event_time, event_id)
 inside it. Per-user time-range queries stay local, but a single very active
 user can still become hot.
 
-## Uniform Keys Do Not Mean Uniform Load
+### Uniform Keys Do Not Mean Uniform Load
 
 A good hash function can distribute a million distinct keys evenly while one
 key receives half the traffic:
@@ -483,9 +485,9 @@ solves key-distribution skew, not popularity skew.
 
 ---
 
-# 7. Why Modulo Hashing Breaks Under Change
+## 7. Why Modulo Hashing Breaks Under Change
 
-## The Simple Rule
+### The Simple Rule
 
 The simplest mapping is:
 
@@ -517,7 +519,7 @@ Most remainders change. For large independent hashes, only about:
 remain on the same numeric remainder by coincidence when moving from `n` to
 `n + 1`. The majority of keys move.
 
-## Why Movement Matters
+### Why Movement Matters
 
 Mass remapping creates:
 
@@ -534,9 +536,9 @@ dataset whose shard count changes.
 
 ---
 
-# 8. Consistent Hashing
+## 8. Consistent Hashing
 
-## A Shared Token Space
+### A Shared Token Space
 
 Consistent hashing maps both keys and shard tokens into a circular hash space:
 
@@ -561,7 +563,7 @@ If shard B owns the token interval:
 and B disappears, that interval moves to the next clockwise owner. Tokens
 owned by unrelated shards do not change.
 
-## Ring Lookup
+### Ring Lookup
 
 Store sorted tokens and find the first token greater than or equal to the key
 hash:
@@ -581,7 +583,7 @@ def ring_owner(key_hash, sorted_tokens, token_owners):
 
 Lookup is `O(log t)` for `t` tokens.
 
-## Bounded Disruption
+### Bounded Disruption
 
 When one equally sized owner out of `n` leaves, the ideal moved fraction is
 approximately:
@@ -597,7 +599,7 @@ takes portions from existing intervals instead of recalculating every key.
 mean strong consistency, consensus, or identical cluster views at every
 instant.
 
-## One Token Per Node Is Not Enough
+### One Token Per Node Is Not Enough
 
 Randomly placing one token per node creates uneven interval sizes. One node may
 own a much larger arc than another.
@@ -606,9 +608,9 @@ That motivates virtual nodes.
 
 ---
 
-# 9. Virtual Nodes
+## 9. Virtual Nodes
 
-## Many Tokens Per Physical Node
+### Many Tokens Per Physical Node
 
 A virtual node, or vnode, is one logical token assignment. Each physical node
 owns many vnodes spread around the ring:
@@ -630,7 +632,7 @@ The benefits are:
 - heterogeneous machines can own different token counts;
 - rebalancing can move small units rather than one large range.
 
-## The Cost of More Tokens
+### The Cost of More Tokens
 
 More virtual nodes create:
 
@@ -642,7 +644,7 @@ More virtual nodes create:
 
 The vnode count is therefore a granularity tradeoff, not a value to maximize.
 
-## Failure-Domain-Aware Replicas
+### Failure-Domain-Aware Replicas
 
 Walking clockwise to choose the next (r-1) tokens is insufficient if several
 tokens belong to the same machine or rack. Replica placement must skip
@@ -658,9 +660,9 @@ Logical distribution and physical failure domains must be modelled together.
 
 ---
 
-# 10. Rendezvous Hashing
+## 10. Rendezvous Hashing
 
-## Highest-Score Ownership
+### Highest-Score Ownership
 
 Rendezvous, or highest-random-weight, hashing computes a score for every
 candidate owner:
@@ -684,7 +686,7 @@ When a shard is removed, only keys for which that shard had the highest score
 need a new owner. For every other key, the highest surviving score remains the
 same.
 
-## Ring Versus Rendezvous
+### Ring Versus Rendezvous
 
 Rendezvous hashing does not require an ordered ring or successor lookup. Its
 basic form scores every candidate, making lookup `O(n)` in the number of
@@ -696,7 +698,7 @@ bounded disruption. Either can support weights, but weighted variants must be
 designed carefully; multiplying a raw score by weight is not generally a
 correct universal formulation.
 
-## Placement Is Not Migration
+### Placement Is Not Migration
 
 Both algorithms compute a desired owner. Neither transfers bytes, orders a
 cutover, repairs stale clients, or verifies that the target has caught up.
@@ -710,9 +712,9 @@ migration protocol  -> how live ownership safely changes
 
 ---
 
-# 11. Fixed Slots and Directory-Based Placement
+## 11. Fixed Slots and Directory-Based Placement
 
-## Insert a Logical Namespace
+### Insert a Logical Namespace
 
 A system does not need to hash keys directly onto nodes. It can introduce
 stable logical partitions:
@@ -738,7 +740,7 @@ selected slots to the new shard.
 This is the model used by systems such as Redis Cluster, whose fixed slot
 namespace separates key hashing from physical ownership.
 
-## Why Indirection Helps
+### Why Indirection Helps
 
 A stable partition ID provides:
 
@@ -751,7 +753,7 @@ A stable partition ID provides:
 
 The cost is a metadata map that must be stored, distributed, and refreshed.
 
-## Directory-Based Routing
+### Directory-Based Routing
 
 The most flexible model records each partition in a directory:
 
@@ -768,7 +770,7 @@ The directory becomes critical control-plane state. It usually needs durable
 replication and ordered updates, often through a consensus-backed metadata
 service.
 
-## Routing Metadata Must Stay Small Enough
+### Routing Metadata Must Stay Small Enough
 
 One routing entry per application row would recreate a distributed index in
 the routing layer. The logical partition count should be much larger than the
@@ -784,9 +786,9 @@ billions of rows
 
 ---
 
-# 12. Metadata Versions and Stale Routers
+## 12. Metadata Versions and Stale Routers
 
-## Why an Epoch Is Required
+### Why an Epoch Is Required
 
 Suppose partition P17 moves from shard A to shard B:
 
@@ -802,7 +804,7 @@ has two primaries.
 Every ownership change therefore needs a monotonic version, generation, term,
 or fencing token.
 
-## Request and Owner Validation
+### Request and Owner Validation
 
 A simplified request can carry:
 
@@ -836,7 +838,7 @@ RouteResult handle(const ShardRequest& request) {
 The exact protocol differs by system, but the rule is stable: ownership claims
 must be validated against a version that orders topology changes.
 
-## Redirect, Forward, or Reject
+### Redirect, Forward, or Reject
 
 A stale destination can:
 
@@ -848,7 +850,7 @@ Redirects keep the old node from remaining in the path. Forwarding can smooth
 client transitions but risks hiding permanently stale routers and adds another
 hop. Rejection is simple but makes topology change more visible to clients.
 
-## Metadata Propagation Is Eventually Consistent
+### Metadata Propagation Is Eventually Consistent
 
 Not every router learns version 82 simultaneously:
 
@@ -864,9 +866,9 @@ mechanism.
 
 ---
 
-# 13. Hot Partitions and Skew
+## 13. Hot Partitions and Skew
 
-## Three Different Kinds of Skew
+### Three Different Kinds of Skew
 
 **Data skew** means one shard stores more bytes.
 
@@ -882,7 +884,7 @@ despite similar request counts.
 Moving a large cold partition may improve byte balance while making traffic
 balance worse.
 
-## Hot Keys
+### Hot Keys
 
 One key can dominate demand:
 
@@ -897,7 +899,7 @@ global counter
 No deterministic one-owner hash function can spread one key across owners
 without changing the data model or operation semantics.
 
-## Read-Hot Mitigations
+### Read-Hot Mitigations
 
 Read-heavy immutable or slowly changing keys can use:
 
@@ -909,7 +911,7 @@ Read-heavy immutable or slowly changing keys can use:
 
 The consistency requirement determines how stale those copies may be.
 
-## Write-Hot Mitigations
+### Write-Hot Mitigations
 
 Writes require application-aware decomposition. A counter might be striped:
 
@@ -932,7 +934,7 @@ Time-series writes can add buckets:
 
 Again, queries must fan out across buckets.
 
-## Hot Tenants
+### Hot Tenants
 
 A multi-tenant shard key based only on tenant ID provides excellent isolation
 until one tenant exceeds a shard's capacity.
@@ -950,9 +952,9 @@ placement in mature systems.
 
 ---
 
-# 14. Replication Inside Each Shard
+## 14. Replication Inside Each Shard
 
-## Shard First, Then Replicate
+### Shard First, Then Replicate
 
 For three logical shards and replication factor three:
 
@@ -969,7 +971,7 @@ Sharding increases aggregate capacity because different shards can process
 independent operations in parallel. Replication improves availability and read
 capacity but consumes storage and write bandwidth.
 
-## Failure Domains
+### Failure Domains
 
 Replicas for one shard should not share the failure domain they protect
 against:
@@ -984,7 +986,7 @@ Balancing primary ownership alone is insufficient. A placement plan must also
 balance replica count, replica traffic, disk usage, and recovery load across
 nodes and zones.
 
-## Promotion Does Not Change the Partition Function
+### Promotion Does Not Change the Partition Function
 
 If S2's primary fails and a replica is promoted:
 
@@ -1003,7 +1005,7 @@ changes.
 This is another advantage of logical indirection: replica failover does not
 require rehashing application keys.
 
-## Avoid Immediate Permanent Rebalancing
+### Avoid Immediate Permanent Rebalancing
 
 A transient node outage should not automatically cause the entire lost replica
 set to be rebuilt and redistributed at maximum speed. If the node returns
@@ -1020,9 +1022,9 @@ The delay is a tradeoff between reduced redundancy and unnecessary movement.
 
 ---
 
-# 15. Live Rebalancing
+## 15. Live Rebalancing
 
-## Desired Placement Is Not Current Ownership
+### Desired Placement Is Not Current Ownership
 
 Suppose P17 should move from source A to target B. The target cannot become
 authoritative merely because the control plane chose it. B first needs a
@@ -1032,7 +1034,7 @@ consistent copy and must catch up with writes arriving during the copy.
     <center>{% include figure.html path="assets/img/sharding/live_migration.svg" alt="A partition moving from source to target through snapshot copy, change-log catch-up, versioned cutover, redirect grace period, and cleanup" caption="The source remains authoritative while the target copies and catches up; one metadata cutover changes ownership." %}</center>
 </div>
 
-## A Safe Migration Shape
+### A Safe Migration Shape
 
 A common sequence is:
 
@@ -1059,7 +1061,7 @@ A common sequence is:
 The exact implementation may use a write-ahead log, change stream, Raft log,
 LSM file transfer, or storage snapshots.
 
-## Why Naive Dual Writes Are Dangerous
+### Why Naive Dual Writes Are Dangerous
 
 A router writing independently to A and B can observe:
 
@@ -1076,7 +1078,7 @@ stream until it reaches the cutover watermark.
 Dual writes can be made correct with transaction or reconciliation machinery,
 but the phrase “write to both” is not itself a protocol.
 
-## The Cutover Point
+### The Cutover Point
 
 At cutover:
 
@@ -1092,7 +1094,7 @@ Some systems briefly pause writes, acquire a partition lease, or route all
 writes through a coordinator during the final boundary. The pause can be short
 if B is already caught up.
 
-## Migration Must Be Restartable
+### Migration Must Be Restartable
 
 Every stage needs durable progress:
 
@@ -1112,9 +1114,9 @@ resume, roll back before cutover, or finish cleanup after cutover.
 
 ---
 
-# 16. Split, Merge, and Move
+## 16. Split, Merge, and Move
 
-## Moving Changes Placement
+### Moving Changes Placement
 
 A move preserves the logical partition:
 
@@ -1124,7 +1126,7 @@ P17 on node A -> P17 on node B
 
 Keys retain their partition ID. Only physical placement changes.
 
-## Splitting Changes Partition Boundaries
+### Splitting Changes Partition Boundaries
 
 An oversized range:
 
@@ -1143,7 +1145,7 @@ The metadata operation must make the boundary atomic from the router's
 perspective. A versioned map should not expose a gap or overlapping writable
 primaries.
 
-## Merging Reduces Fragmentation
+### Merging Reduces Fragmentation
 
 Adjacent small partitions:
 
@@ -1156,7 +1158,7 @@ may merge after data ages or tenants shrink. Merging reduces per-partition
 metadata and small-file overhead, but it is live topology change and needs the
 same versioning discipline as a split.
 
-## Split Before a Partition Becomes Unmovable
+### Split Before a Partition Becomes Unmovable
 
 Migration time is roughly:
 
@@ -1180,9 +1182,9 @@ The tradeoff is more metadata and more units for the control plane to manage.
 
 ---
 
-# 17. Cross-Shard Operations
+## 17. Cross-Shard Operations
 
-## Scatter and Gather
+### Scatter and Gather
 
 A query that does not contain the partition key may need every shard:
 
@@ -1205,7 +1207,7 @@ coordinator merges n * K candidates
 Pagination, ordering, failures, and concurrent writes make the merge more
 complex than concatenation.
 
-## Secondary Indexes
+### Secondary Indexes
 
 A local secondary index is partitioned with the base data. It efficiently
 answers predicates within a known partition key.
@@ -1219,7 +1221,7 @@ email -> user_id
 Its partitioning may differ from the primary table. Updating both introduces
 transactional or eventual-consistency questions.
 
-## Cross-Shard Transactions
+### Cross-Shard Transactions
 
 Single-shard transactions can use one shard's local transaction and replication
 mechanism. A transaction touching multiple shards needs distributed
@@ -1235,7 +1237,7 @@ many shards -> distributed prepare, commit, and recovery
 Choosing a partition key that co-locates transactional data can remove an
 entire distributed protocol from the common path.
 
-## Unique Constraints
+### Unique Constraints
 
 A uniqueness constraint is local only when the unique value determines the
 shard. Global username uniqueness, for example, may require:
@@ -1249,9 +1251,9 @@ Schema guarantees must be designed together with partitioning.
 
 ---
 
-# 18. Failure Semantics
+## 18. Failure Semantics
 
-## Router Has Stale Metadata
+### Router Has Stale Metadata
 
 The old owner redirects, forwards, or rejects using the newer epoch. The client
 refreshes its map and retries only when operation semantics permit.
@@ -1260,7 +1262,7 @@ For writes, an absent response is ambiguous: the old or new owner may have
 committed the operation before the response was lost. Idempotency keys or
 transaction identifiers may be required.
 
-## Source Fails During Copy
+### Source Fails During Copy
 
 If a source replica fails before cutover, another replica may continue serving
 and producing the change stream. If the shard had no surviving authoritative
@@ -1269,13 +1271,13 @@ copy, rebalancing cannot manufacture the missing data.
 Migration planning must account for current replica health before intentionally
 removing another copy.
 
-## Target Fails Before Cutover
+### Target Fails Before Cutover
 
 The source is still authoritative. The controller can discard target state and
 retry elsewhere. This is why ownership should not change at the beginning of a
 copy.
 
-## Controller Fails
+### Controller Fails
 
 Migration intent and progress must be durable. A replacement controller reads
 the state and decides:
@@ -1288,7 +1290,7 @@ after committed cutover  -> target remains owner
 There must not be a state in which controller memory is the only evidence of
 the authoritative owner.
 
-## Network Partition Separates Source and Target
+### Network Partition Separates Source and Target
 
 The metadata authority and fencing rule determine who may accept writes. If
 both sides independently decide they are primary, later byte comparison cannot
@@ -1299,9 +1301,9 @@ placement is based on hashing.
 
 ---
 
-# 19. A Placement Simulator
+## 19. A Placement Simulator
 
-## Compare Movement and Distribution
+### Compare Movement and Distribution
 
 The following Python program compares modulo, consistent-ring, and rendezvous
 placement using the same stable 64-bit hash:
@@ -1432,9 +1434,9 @@ metadata epochs, or byte transfer.
 
 ---
 
-# 20. End-to-End Rebalancing Example
+## 20. End-to-End Rebalancing Example
 
-## Initial State
+### Initial State
 
 Consider an event store using:
 
@@ -1453,7 +1455,7 @@ P19: tenants [2000, 3000) -> shard C
 
 Each shard has three replicas across three zones.
 
-## Detecting the Problem
+### Detecting the Problem
 
 Shard B stores 30 percent of bytes but serves 65 percent of writes because
 tenant 1450 has grown rapidly.
@@ -1470,7 +1472,7 @@ P43: tenants (1450, 2000)
 This is an application-aware split. The hot tenant receives independent
 subpartitions; neighboring tenants remain range partitioned.
 
-## Copy and Catch-Up
+### Copy and Catch-Up
 
 1. The metadata service records migration intent at epoch 81.
 2. Target replica groups reserve disk and network capacity.
@@ -1484,7 +1486,7 @@ subpartitions; neighboring tenants remain range partitioned.
 
 During these stages, B remains authoritative.
 
-## Cutover
+### Cutover
 
 The metadata service commits epoch 82:
 
@@ -1500,7 +1502,7 @@ redirects stale epoch-81 traffic.
 After the grace period, metrics show no stale traffic and the controller marks
 the old ranges eligible for deletion.
 
-## Failure During Cleanup
+### Failure During Cleanup
 
 If the cleanup worker crashes after deleting only one old range, ownership does
 not change: epoch 82 already names D, E, and F. Cleanup resumes idempotently
@@ -1511,9 +1513,9 @@ separate stages with a single committed cutover point.
 
 ---
 
-# 21. Operating Shards at Scale
+## 21. Operating Shards at Scale
 
-## Monitor the Unit That Moves
+### Monitor the Unit That Moves
 
 Per-node averages can hide one bad partition. Collect per-partition:
 
@@ -1530,7 +1532,7 @@ Per-node averages can hide one bad partition. Collect per-partition:
 The metrics need stable partition IDs so behavior can be followed across node
 movement.
 
-## Choose a Maximum Useful Partition Size
+### Choose a Maximum Useful Partition Size
 
 A maximum is constrained by:
 
@@ -1544,7 +1546,7 @@ A maximum is constrained by:
 If a partition cannot move or rebuild within the recovery objective, it is too
 large even if it fits on one disk.
 
-## Rate-Limit Rebalancing
+### Rate-Limit Rebalancing
 
 Migration competes with foreground traffic for:
 
@@ -1561,7 +1563,7 @@ Controllers should enforce per-node and global movement budgets, prioritize
 restoring lost redundancy, and pause lower-priority balancing when user latency
 degrades.
 
-## Leave Failure Headroom
+### Leave Failure Headroom
 
 If every node is 90 percent full, losing one node may leave nowhere to place
 its replicas. Storage capacity planning must include:
@@ -1572,7 +1574,7 @@ its replicas. Storage capacity planning must include:
 - uneven partition sizes;
 - growth during a migration.
 
-## Test the Control Path
+### Test the Control Path
 
 Failure drills should include:
 
@@ -1590,9 +1592,9 @@ ownership safely tomorrow.
 
 ---
 
-# 22. Choosing a Strategy
+## 22. Choosing a Strategy
 
-## Comparison
+### Comparison
 
 | Strategy | Locality | Balance | Movement under change | Metadata | Best fit |
 |---|---|---|---|---|---|
@@ -1603,7 +1605,7 @@ ownership safely tomorrow.
 | Fixed slots | Hash locality only | Operator controlled | Selected slots move | Slot map | Explicit online rebalancing |
 | Directory | Arbitrary | Workload aware | Explicit partitions move | Largest and critical | Mature databases, tenant placement |
 
-## Decision Questions
+### Decision Questions
 
 Choose by answering:
 
@@ -1632,7 +1634,7 @@ directory-managed logical partitions
 
 ---
 
-# 23. Conclusion
+## 23. Conclusion
 
 Sharding is the mechanism that turns one storage node's keyspace into many
 independently owned units. Its steady-state path is simple:
@@ -1675,7 +1677,7 @@ placement policy
 Hashing answers where data should go. The rest of the system makes that answer
 safe while the cluster changes.
 
-# References
+## References
 
 - [Karger et al., Consistent Hashing and Random Trees](https://doi.org/10.1145/258533.258660)
 - [DeCandia et al., Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)

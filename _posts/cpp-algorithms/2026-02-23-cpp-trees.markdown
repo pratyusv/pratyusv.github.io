@@ -5,6 +5,7 @@ title: Trees
 date: 2026-02-23 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, tree, bst]
+topic: "Graphs & Trees"
 ---
 
 ## Node Definition

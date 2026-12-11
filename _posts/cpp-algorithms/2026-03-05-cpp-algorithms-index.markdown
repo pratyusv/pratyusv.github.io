@@ -8,6 +8,7 @@ categories: C++
 tags: [cpp, algorithms, index]
 redirect_from:
   - /blog/2020/cpp/
+blog_guide: true
 ---
 
 This is the central index for the C++ algorithms series.

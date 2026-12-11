@@ -5,6 +5,7 @@ title: S3 Multi part upload
 date: 2025-11-03 00:00:00-0000
 description: S3 Internals
 categories: ['Distributed Systems Components']
+topic: "Storage & Databases"
 ---
 
 ## Understanding Amazon S3 Internals

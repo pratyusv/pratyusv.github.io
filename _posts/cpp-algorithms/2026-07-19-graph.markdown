@@ -5,6 +5,7 @@ title: Graph Representation and DFS
 date: 2026-07-19 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, dfs, bfs]
+topic: "Graphs & Trees"
 ---
 
 ## Overview

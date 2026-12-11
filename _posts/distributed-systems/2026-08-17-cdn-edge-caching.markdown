@@ -6,6 +6,8 @@ date: 2026-08-17 02:00:00+0100
 description: "A first-principles guide to CDN design: how global routing, edge request handling, shared caching, origin protection, control planes, invalidation, security, and failover fit together."
 tags: [cdn, caching, edge-computing, http, networking, distributed-systems, system-design]
 categories: ['Distributed Systems Components']
+topic: "Networking & Delivery"
+list_title: "a CDN"
 ---
 
 ## 1. Why a CDN Exists

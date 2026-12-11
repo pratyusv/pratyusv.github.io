@@ -6,11 +6,11 @@ date: 2026-01-06 00:00:00-0000
 categories: ['System Design']
 ---
 
-# Deliveroo System Design
+## Deliveroo System Design
 
 This post provides a detailed system design for Deliveroo, including functional and non-functional requirements, capacity estimations, database schema, API design, microservice architecture, and detailed operation flows.
 
-## Functional Requirements
+### Functional Requirements
 
 The following core features constitute the minimum viable product (MVP):
 
@@ -20,7 +20,7 @@ The following core features constitute the minimum viable product (MVP):
 4. **Dispatching:** The system assigns a rider to the order automatically or manually.  
 5. **Tracking:** Customers can track the rider's location in real-time.  
 
-## Non-Functional Requirements
+### Non-Functional Requirements
 
 Key system qualities include:
 
@@ -28,20 +28,20 @@ Key system qualities include:
 - **Low Latency:** Critical for browsing menus and tracking riders.  
 - **Scalability:** Handle spikes in traffic, such as Friday night dinner rush.  
 
-### Consistency Trade-offs (CAP Theorem)
+#### Consistency Trade-offs (CAP Theorem)
 
 - **Strong Consistency:** Required for payments and order inventory to prevent double-booking.  
 - **Eventual Consistency:** Acceptable for rider location and menu/pricing updates to prioritize availability.  
 
-## Capacity Estimations
+### Capacity Estimations
 
-### Traffic & Volume Estimates
+#### Traffic & Volume Estimates
 
 - **Total Users:** 100 million  
 - **Daily Active Users (DAU) placing orders:** ~1 million (1% of total)  
 - **Total Orders Per Day:** 1 million  
 
-### Throughput (Requests Per Second)
+#### Throughput (Requests Per Second)
 
 | Metric          | Average Load | Peak Load (10x) |
 |-----------------|--------------|-----------------|
@@ -51,14 +51,14 @@ Key system qualities include:
 
 *Rider updates occur continuously while riders are active and represent a consistently high load.*
 
-### Architecture Takeaways
+#### Architecture Takeaways
 
 - **Order Service:** Low volume (~120 RPS) but requires strong consistency (ACID transactions).  
 - **Rider Location Service:** Extremely high volume (200k RPS), data is ephemeral and supports eventual consistency.  
 
-## Database Schema
+### Database Schema
 
-### 1. User Service
+#### 1. User Service
 
 **users**
 
@@ -78,7 +78,7 @@ Key system qualities include:
 - zip_code  
 - latitude / longitude  
 
-### 2. Restaurant Service
+#### 2. Restaurant Service
 
 **restaurants**
 
@@ -104,7 +104,7 @@ Key system qualities include:
 - base_price  
 - is_available (Boolean)  
 
-### 3. Order Service
+#### 3. Order Service
 
 **orders**
 
@@ -124,7 +124,7 @@ Key system qualities include:
 - quantity  
 - price_at_purchase  
 
-### 4. Rider Service
+#### 4. Rider Service
 
 **riders**
 
@@ -136,9 +136,9 @@ Key system qualities include:
 
 > Live GPS coordinates are stored in Redis, not in the database.
 
-## API Design
+### API Design
 
-### Consumer-Facing APIs
+#### Consumer-Facing APIs
 
 **Place Order:**  
 - POST `/v1/orders`  
@@ -235,7 +235,7 @@ Key system qualities include:
 ]
 ```
 
-### Restaurant APIs
+#### Restaurant APIs
 
 - Poll for new orders: GET `/v1/orders?status=PLACED&restaurant_id={id}`  
 - Accept/update order: PATCH `/v1/orders/{order_id}/status`  
@@ -244,7 +244,7 @@ Key system qualities include:
 ```
 - Menu management: POST `/v1/restaurants/{id}/menu-items` (add), PATCH `/v1/restaurants/{id}/menu-items/{item_id}` (update availability)  
 
-### Rider APIs
+#### Rider APIs
 
 - Location updates (200k RPS): POST `/v1/rider/location`  
 ```json
@@ -255,14 +255,14 @@ Key system qualities include:
   - POST `/v1/orders/{id}/pickup`  
   - POST `/v1/orders/{id}/deliver`  
 
-### Internal Services
+#### Internal Services
 
 - Dispatch Service: POST `/internal/dispatch/match` (Input: order details, Output: best rider)  
 - Payment Service: POST `/internal/payments/charge`  
 
-## End-to-End Operation Flows
+### End-to-End Operation Flows
 
-### Customer Flow
+#### Customer Flow
 
 1. The customer searches for restaurants and browses menus via the Restaurant & Menu service. `GET /restaurants/search?query=pizza&location=London`
 2. When placing an order, the Order service validates the request, calculates totals, and creates an order record with status `PLACED`. `POST /v1/orders`
@@ -271,7 +271,7 @@ Key system qualities include:
 5. The customer receives real-time push notifications about order acceptance, rider assignment, and delivery status via the Notification service.
 6. The customer can track the rider's live location through the Driver Location service, which streams GPS updates in real-time. `GET /v1/orders/o_777/status`
 
-### Restaurant Flow
+#### Restaurant Flow
 
 1. Restaurants poll for new orders from the Order service. `GET /v1/orders?status=PLACED&restaurant_id=r_123`
 2. Upon receiving an order, the restaurant accepts or rejects it by updating order status. `PATCH /v1/orders/o_777/status`
@@ -279,7 +279,7 @@ Key system qualities include:
 4. Real-time push notifications notify the restaurant of rider assignment and order pickup.
 5. The restaurant can manage menu items and availability through the Restaurant & Menu service APIs. `POST /v1/restaurants/r_123/menu-items`
 
-### Rider Flow
+#### Rider Flow
 
 1. Riders continuously send location updates to the Driver Location service at high throughput. `POST /v1/rider/location`
 2. When a new order is assigned by the Dispatch service, riders receive a notification with order details.
@@ -288,7 +288,7 @@ Key system qualities include:
 5. Riders deliver the order and update the status to `DELIVERED`. `POST /v1/orders/o_777/deliver`
 6. Throughout the delivery, the rider’s live location is streamed for customer tracking.
 
-### Payment Flow
+#### Payment Flow
 
 1. When an order is placed, the Payment service securely charges the customer's payment method.  `POST /internal/payments/charge`
 2. Payment status is updated in the Order service to ensure strong consistency.

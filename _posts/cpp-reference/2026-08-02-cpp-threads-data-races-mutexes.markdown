@@ -9,6 +9,8 @@ last_modified_at: 2026-08-17 00:00:00-0000
 description: A syntax-first guide to C++ threads, mutexes, lock guards, unique locks, condition variables, data races, and a thread-safe queue.
 categories: C++
 tags: [cpp, concurrency, thread, data-race, mutex, lock-guard, unique-lock, condition-variable]
+topic: "Threads & Concurrency"
+list_title: "C++ Thread and Lock Syntax"
 ---
 
 ## What This Guide Teaches

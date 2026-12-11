@@ -8,6 +8,8 @@ tags: [websockets, networking, cpp, linux, distributed-systems, system-design]
 categories: ['Distributed Systems Components']
 redirect_from:
   - /blog/2022/ws-copy/
+topic: "Networking & Delivery"
+list_title: "WebSocket Systems"
 ---
 
 ## 1. Why WebSockets Exist

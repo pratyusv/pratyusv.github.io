@@ -5,6 +5,7 @@ description: "Maintain exact Top-K playback counts over a sliding window using K
 categories:
   - "System Design"
 tags: [system-design, heavy-hitters, top-k, streaming, sketches, analytics, resiliency]
+list_title: "Top-K Most-Played Songs in a Sliding Window"
 ---
 
 Design a service that returns the most-played songs over the last five minutes.

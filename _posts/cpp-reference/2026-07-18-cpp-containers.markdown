@@ -11,6 +11,7 @@ categories: C++
 tags: [cpp, stl, containers, index]
 redirect_from:
   - /blog/2020/stl/
+blog_guide: true
 ---
 
 This is the central index for the C++ containers series. The goal is to keep the overview short and link to focused notes for each container family.

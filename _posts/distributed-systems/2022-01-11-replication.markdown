@@ -6,9 +6,11 @@ date: 2022-01-11 00:00:00-0000
 description: "A connected account-update story explaining why systems replicate, leader-follower and leaderless protocols, acknowledgement boundaries, stale reads, failover, split brain, quorums, repair, and reconfiguration."
 tags: [replication, leader-follower, quorums, failover, consistency, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Replication & Consensus"
+list_title: "Replication"
 ---
 
-# 1. Begin With One Durable Copy
+## 1. Begin With One Durable Copy
 
 Ledger stores account `A7` on one database server:
 
@@ -40,7 +42,7 @@ which copy may act as authority after failure?**
 
 ---
 
-# 2. What Replication Does—and Does Not—Provide
+## 2. What Replication Does—and Does Not—Provide
 
 A **replica** is a copy of logical state maintained by applying an ordered or
 reconciled stream of changes. A replication protocol defines:
@@ -66,7 +68,7 @@ availability or latency.
 
 ---
 
-# 3. State the Goal Before Choosing a Protocol
+## 3. State the Goal Before Choosing a Protocol
 
 Different systems replicate for different reasons:
 
@@ -85,7 +87,7 @@ those things.
 
 ---
 
-# 4. Leader–Follower Replication Creates One Write Authority
+## 4. Leader–Follower Replication Creates One Write Authority
 
 Ledger runs three replicas. `R1` is leader; `R2` and `R3` are followers:
 
@@ -113,23 +115,23 @@ followers and survive restart according to the advertised durability contract.
 
 ---
 
-# 5. The Acknowledgement Boundary Defines Durability
+## 5. The Acknowledgement Boundary Defines Durability
 
 The client cares about the moment success is returned. Consider three policies.
 
-## Leader-Only Acknowledgement
+### Leader-Only Acknowledgement
 
 `R1` responds after local durability. Latency is low, but if `R1` is destroyed
 before replication, a promoted follower does not contain the acknowledged
 withdrawal.
 
-## One Synchronous Follower
+### One Synchronous Follower
 
 `R1` waits for at least one follower to persist the entry. The system can lose
 one qualifying copy without losing the write, assuming promotion chooses a
 replica containing committed positions.
 
-## Every Follower
+### Every Follower
 
 Waiting for all copies maximizes immediate replication but lets the slowest or
 partitioned follower stop every write. Most fault-tolerant protocols instead
@@ -142,7 +144,7 @@ durable event on those replicas, and what happens when one cannot respond.
 
 ---
 
-# 6. Replication Lag Is a Position Difference
+## 6. Replication Lag Is a Position Difference
 
 Suppose the leader has persisted through position 850:
 
@@ -164,7 +166,7 @@ cover the maximum expected outage or the follower will need a new snapshot.
 
 ---
 
-# 7. Follower Reads Need an Explicit Consistency Contract
+## 7. Follower Reads Need an Explicit Consistency Contract
 
 After the withdrawal commits on `R1`, a client reads from lagging `R3` and sees
 £500 instead of £400.
@@ -187,7 +189,7 @@ consistency costs instead of an unspecified "read replica" promise.
 
 ---
 
-# 8. Failover Is a Data-Safety Election
+## 8. Failover Is a Data-Safety Election
 
 When `R1` stops responding, selecting the nearest or fastest follower is not
 enough. The new leader must contain every entry the protocol considers
@@ -210,7 +212,7 @@ propagation, and client retry—not only the election algorithm.
 
 ---
 
-# 9. Split Brain Is Two Write Authorities
+## 9. Split Brain Is Two Write Authorities
 
 `R1` is partitioned from `R2` and `R3` but remains reachable to some clients.
 The pair promotes `R2`. If `R1` continues accepting writes, two histories form:
@@ -231,7 +233,7 @@ the old leader's authority to mutate storage.
 
 ---
 
-# 10. Snapshots Bootstrap Replicas That Fell Too Far Behind
+## 10. Snapshots Bootstrap Replicas That Fell Too Far Behind
 
 Logs cannot grow forever. Once old entries are compacted, a follower missing
 those positions needs a snapshot:
@@ -253,7 +255,7 @@ requests.
 
 ---
 
-# 11. Leaderless Replication Accepts Writes at Several Replicas
+## 11. Leaderless Replication Accepts Writes at Several Replicas
 
 In a leaderless design, a coordinator sends a versioned write to several
 natural replicas:
@@ -277,7 +279,7 @@ merge concurrent business values.
 
 ---
 
-# 12. Quorum Arithmetic Is Not a Complete Protocol
+## 12. Quorum Arithmetic Is Not a Complete Protocol
 
 For `N` replicas, a write may wait for `W` and a read may query `R`. The common
 intersection condition is:
@@ -301,7 +303,7 @@ states what those responses mean.
 
 ---
 
-# 13. Hints and Repair Solve Different Gaps
+## 13. Hints and Repair Solve Different Gaps
 
 If `R3` is temporarily unavailable, another node may store a **hint** describing
 the missed write and replay it when `R3` returns. Hints shorten common outage
@@ -319,7 +321,7 @@ deletion marker is compacted away.
 
 ---
 
-# 14. Replicas Must Cross Real Failure Domains
+## 14. Replicas Must Cross Real Failure Domains
 
 Three replicas on one host do not survive host failure. Three hosts on one
 power circuit do not survive site failure. Three regions may survive a site but
@@ -338,7 +340,7 @@ Replica count and independent failure tolerance are not synonymous.
 
 ---
 
-# 15. Membership Change Must Preserve Authority Overlap
+## 15. Membership Change Must Preserve Authority Overlap
 
 Moving from replicas `{R1,R2,R3}` to `{R2,R3,R4}` cannot be implemented by
 letting different clients independently use either configuration. Old and new
@@ -360,7 +362,7 @@ topology so coordinators agree which replicas constitute `N`.
 
 ---
 
-# 16. Failure Matrix
+## 16. Failure Matrix
 
 | Failure | Risk | Required response |
 |---|---|---|
@@ -376,7 +378,7 @@ topology so coordinators agree which replicas constitute `N`.
 
 ---
 
-# 17. Operations and Testing
+## 17. Operations and Testing
 
 Observe:
 
@@ -403,7 +405,7 @@ Test the interleavings averages hide:
 
 ---
 
-# 18. The Complete Withdrawal
+## 18. The Complete Withdrawal
 
 1. The client sends `withdraw(A7, £100)` with request ID `req-91`.
 2. Leader `R1` validates the balance and assigns log position 841.
@@ -422,7 +424,7 @@ Test the interleavings averages hide:
 
 ---
 
-# 19. Final Mental Model
+## 19. Final Mental Model
 
 Replication is not "copy data to three servers." It is a protocol for deciding
 which history each copy may expose and which failures an acknowledgement
@@ -451,7 +453,7 @@ actually implement it.
 
 ---
 
-# References
+## References
 
 1. [Viewstamped Replication Revisited](https://pmg.csail.mit.edu/papers/vr-revisited.pdf)
 2. [In Search of an Understandable Consensus Algorithm](https://raft.github.io/raft.pdf)

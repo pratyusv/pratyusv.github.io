@@ -6,11 +6,13 @@ date: 2025-11-01 11:12:00-0400
 description: "A deep dive into Redis Cluster internals — hash slots, cluster topology, gossip protocol, replication, failover elections, and distributed caching at scale."
 tags: [redis, distributed-systems, caching, system-design, scalability]
 categories: ['Distributed Systems Components']
+topic: "Caching & Messaging"
+list_title: "Redis Cluster"
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## Start With One Redis Node
+### Start With One Redis Node
 
 Redis begins as a simple system to reason about: a client sends a command, a single Redis server executes it against local data, and the response comes back over the same connection. For many workloads, that model is why Redis is widely used. The operational surface is small, the latency profile is predictable, and the execution model is easy to understand.
 
@@ -18,7 +20,7 @@ That single-node mental model is important because Redis Cluster does not replac
 
 Conceptually, Redis Cluster is not one large Redis process. It is a group of Redis servers that coordinate which server is responsible for which keys.
 
-## The Moment One Node Is Not Enough
+### The Moment One Node Is Not Enough
 
 The model starts to break when one Redis node is no longer the right unit of scale. Memory pressure may exceed what a single machine should hold. CPU or network throughput may become concentrated on one process. Availability requirements may make maintenance windows and node failures unacceptable. Tenant growth may create uneven access patterns that cannot be solved by buying a larger instance.
 
@@ -36,7 +38,7 @@ Once the cache crosses the boundary from one node to many, every operation carri
 
 These questions are the core subject of Redis Cluster.
 
-## Caches Are Not Databases
+### Caches Are Not Databases
 
 Databases and caches sit in different positions in a system.
 
@@ -46,9 +48,9 @@ A cache is different. Most cached data can be rebuilt from another system. If a 
 
 That does not make caches easy to operate. A cache may not be the source of truth, but it is often on the request path. If it becomes slow, overloaded, stale in the wrong way, or unavailable during a traffic spike, the user-facing system still suffers.
 
-## Where Scale Hurts
+### Where Scale Hurts
 
-### Capacity Stops Being One-Dimensional
+#### Capacity Stops Being One-Dimensional
 
 The first scaling limit is usually capacity, but capacity is not just memory.
 
@@ -58,7 +60,7 @@ CPU and network are easier to underestimate. Redis command execution is fast, bu
 
 This is usually the first reason teams move from one Redis node to many: not because Redis changed, but because the workload no longer fits cleanly on one machine.
 
-### Tail Latency Becomes the Real Latency
+#### Tail Latency Becomes the Real Latency
 
 Average latency can look healthy while users still see slow requests.
 
@@ -66,7 +68,7 @@ The reason is fanout. If one user request performs one cache lookup, an occasion
 
 This is why distributed caches care so much about avoiding extra hops. A retry, a redirect, a stale routing decision, or one overloaded node may add only a few milliseconds. But when that happens across many lookups and many clients, those small delays become the slow requests users actually notice.
 
-### Hot Keys Break Average-Based Thinking
+#### Hot Keys Break Average-Based Thinking
 
 Distributing keys does not automatically distribute load.
 
@@ -76,7 +78,7 @@ For example, a feature flag called `checkout:new-flow` may be read by every appl
 
 The operational symptom is often misleading: average cluster utilization looks healthy, while one node consumes disproportionate CPU, saturates network, or accumulates command latency. In distributed caches, averages often hide the failure.
 
-### Locality Starts to Matter
+#### Locality Starts to Matter
 
 A cache hit is not only about whether the value exists. It also matters where the hit happens.
 
@@ -86,7 +88,7 @@ For example, a checkout path may read a cart, user profile, pricing state, and i
 
 This is why distributed caches care so much about deterministic routing and small routing metadata. The common path should be direct: compute the destination, send one request, receive one response.
 
-### Availability Becomes a Routing Problem
+#### Availability Becomes a Routing Problem
 
 Once data is spread across nodes, failure handling is no longer just about restarting a process.
 
@@ -96,7 +98,7 @@ For example, if the node serving shopping-cart keys fails during peak traffic, t
 
 **Operational consequence:** cache incidents often look like partial failures: only one shard, slot range, tenant, or hot key is unhealthy, while aggregate dashboards make the cluster appear underutilized.
 
-## The Redis Design Tradeoff
+### The Redis Design Tradeoff
 
 Redis is widely used because it makes a specific design tradeoff: for many request-path workloads, predictable low latency and operational simplicity matter more than strong consistency.
 
@@ -112,9 +114,9 @@ That is the core tradeoff behind the rest of the architecture: keep the normal r
 
 ---
 
-# 2. Redis Cluster Architecture
+## 2. Redis Cluster Architecture
 
-## The Three Building Blocks
+### The Three Building Blocks
 
 Redis Cluster answers the multi-node problem with three ideas:
 
@@ -126,11 +128,11 @@ Everything else in the architecture exists to keep those three facts useful unde
 
 This is a useful way to read Redis Cluster: not as a collection of features, but as a system that tries to keep key ownership available and cheap to discover.
 
-## The Shape of the Cluster
+### The Shape of the Cluster
 
 Redis Cluster is built from ordinary Redis nodes arranged into master-replica groups. Masters serve client writes. Replicas copy data from masters and provide candidates for failover. The cluster's job is to keep track of which master is responsible for which keys, and to help clients reach that master directly.
 
-## Client Traffic: The Data Plane
+### Client Traffic: The Data Plane
 
 The first kind of traffic is application traffic. Clients send commands such as `GET`, `SET`, `INCR`, `MGET`, or Lua scripts to Redis nodes. This is the traffic users indirectly wait on, so every extra hop shows up in request latency.
 
@@ -138,7 +140,7 @@ In Redis Cluster, clients do not send every command to a single cluster endpoint
 
 For example, when a checkout service reads `cart:123`, the ideal path is one network hop from the service to the Redis master responsible for that key. Redis Cluster is designed so a capable client can make that decision locally once it has learned the cluster layout.
 
-## Node-to-Node Traffic: The Control Plane
+### Node-to-Node Traffic: The Control Plane
 
 The second kind of traffic is coordination traffic between Redis nodes. Redis nodes need to exchange health information, topology changes, failure reports, promotion decisions, and ownership updates. This traffic does not execute application commands; it keeps the cluster's view of itself moving toward agreement.
 
@@ -146,7 +148,7 @@ For example, if a master stops responding, other nodes need to exchange enough i
 
 Keeping these two flows separate is central to Redis Cluster's design. Client commands stay on the shortest possible path, while cluster coordination happens in the background between Redis nodes.
 
-## Masters, Replicas, and Failure Domains
+### Masters, Replicas, and Failure Domains
 
 A master is the active owner for a group of keys. It receives writes and streams those changes to its replicas. A replica is a copy that follows the master and can become the new master if the original one fails.
 
@@ -158,7 +160,7 @@ The exact layout depends on the environment, but the principle is stable: master
 
 ![Redis Cluster architecture across availability zones](/assets/img/redis/redis_cluster_cross_az_traffic_flow.png)
 
-## The Cluster Bus
+### The Cluster Bus
 
 Redis nodes need their own communication channel that is separate from application commands. That channel is the **cluster bus**.
 
@@ -179,7 +181,7 @@ redis-cli CLUSTER INFO
 
 `CLUSTER NODES` shows one node's current view of cluster membership: node IDs, addresses, roles, link state, and ownership metadata. `CLUSTER INFO` summarizes cluster health. In a decentralized system, these commands are best read as inspecting one Redis node's current view of the cluster.
 
-## Why There Is No External Coordinator
+### Why There Is No External Coordinator
 
 Redis Cluster could have been designed around an external coordinator such as ZooKeeper, etcd, or a dedicated Raft group. That coordinator would keep the authoritative view of the cluster: which nodes exist, which nodes are healthy, and which node should serve each part of the data.
 
@@ -195,7 +197,7 @@ For a cache, that tradeoff is often attractive. The system gives up some metadat
 
 **Tradeoff:** Redis avoids operating a separate consensus system, but the cluster must tolerate temporary disagreement and repair stale views through redirects, epochs, and gossip convergence.
 
-## What Decentralization Costs
+### What Decentralization Costs
 
 Decentralization removes a coordinator, but it does not remove coordination. It moves coordination into the Redis nodes and into cluster-aware clients.
 
@@ -207,7 +209,7 @@ The third cost is operational reasoning. Operators need to understand replica la
 
 Decentralization removes one operational dependency, but it exposes another: the Redis cluster itself must spread state, correct stale views, and converge after change.
 
-## Scaling the Full Mesh
+### Scaling the Full Mesh
 
 A full mesh is easy to understand at small scale. In a six-node cluster, each node can maintain direct cluster-bus connections to the other five nodes. Failure observations and topology updates have many paths to spread.
 
@@ -219,9 +221,9 @@ That limit is part of the design. Redis Cluster favors a cluster size where the 
 
 ---
 
-# 3. Hash Slots and Request Routing
+## 3. Hash Slots and Request Routing
 
-## Why Routing Exists
+### Why Routing Exists
 
 The moment a cache is split across multiple masters, the system needs a rule for ownership. Every key must have a home. If `user:123` lives on one master and `cart:456` lives on another, clients need a way to find the right destination before sending a command.
 
@@ -239,7 +241,7 @@ client computes destination -> client sends command directly to the right master
 
 No coordinator lookup. No proxy hop. No broadcast. One key should lead to one owner.
 
-## Why Simple Partitioning Breaks
+### Why Simple Partitioning Breaks
 
 The simplest routing idea is to hash the key directly to a node:
 
@@ -280,7 +282,7 @@ That gives more control, but it creates a new dependency. Either every request n
 
 Static ranges over key names have a different problem: real workloads are not evenly distributed by names. A large tenant, a hot product, or a popular feature flag can concentrate traffic in one range. The partitioning scheme may look clean while production load remains uneven.
 
-## Consistent Hashing Gets Closer
+### Consistent Hashing Gets Closer
 
 Consistent hashing improves the direct modulo approach by changing the unit of movement.
 
@@ -290,7 +292,7 @@ The advantage is that adding a node does not reshuffle the whole cache. Only the
 
 This is much better than modulo hashing, and many distributed caches use consistent hashing or a variant of it. Redis Cluster takes a related but more explicit path: it introduces a fixed logical namespace between keys and masters. Redis calls that namespace **hash slots**.
 
-## Redis Hash Slots
+### Redis Hash Slots
 
 Redis Cluster introduces hash slots as a fixed routing namespace between keys and masters.
 
@@ -351,7 +353,7 @@ Each slot has an owner. In a simple three-master cluster, ownership may look lik
 
 Clients do not need to ask the cluster about every key. They need a slot map: which master owns which slot or slot range. That map is small enough to cache in process and cheap enough to refresh when topology changes.
 
-## How Redis Computes a Slot
+### How Redis Computes a Slot
 
 Redis computes a slot in two steps:
 
@@ -399,7 +401,7 @@ Example output:
 
 The values match because Redis hashes only `user:42`, not the full key names. This matters for multi-key operations that require keys to live together. The tradeoff is that overusing the same tag can create hotspots.
 
-## Inspecting the Slot Map
+### Inspecting the Slot Map
 
 The slot map is not only an internal idea. Redis exposes it through cluster commands, which are useful for debugging routing, failover, and resharding behavior.
 
@@ -447,7 +449,7 @@ fbd12... 10.0.3.10:6379@16379 master - 0 0 3 connected 10923-16383
 
 These commands expose the same basic information a cluster-aware client needs: slot ranges and the Redis node addresses that own them. Operators inspect this data manually; clients fetch and cache it automatically.
 
-## How Clients Use the Slot Map
+### How Clients Use the Slot Map
 
 Redis Cluster does not hide routing behind a single proxy. A cluster-aware client keeps a local copy of the slot map and uses it before sending commands.
 
@@ -487,7 +489,7 @@ No cluster-wide lookup is needed for that request.
 
 That is the latency payoff. The common path is a local calculation plus one network hop.
 
-## When the Slot Map Is Stale
+### When the Slot Map Is Stale
 
 A cached slot map is what makes Redis Cluster fast in the common case. But cached metadata has one unavoidable problem: it can become stale.
 
@@ -500,7 +502,7 @@ There are two redirect cases:
 - `MOVED`: the slot has a new permanent owner.
 - `ASK`: the slot is temporarily in transition.
 
-### MOVED: Permanent Ownership Change
+#### MOVED: Permanent Ownership Change
 
 `MOVED` means the receiving Redis node is not the owner for that slot. Instead of executing the command, it returns a redirect that tells the client where the slot currently lives.
 
@@ -510,7 +512,7 @@ There are two redirect cases:
 
 In plain language: "slot `12893` is owned by the Redis node at `10.0.3.10:6379`; update the slot map and retry there."
 
-### ASK: Temporary Migration Redirect
+#### ASK: Temporary Migration Redirect
 
 `ASK` means the slot is in transition. During migration, some keys for a slot may still live on the source while others have already moved to the target.
 
@@ -522,7 +524,7 @@ The client should send `ASKING` to the target and retry the command there, but i
 
 The short version is: `MOVED` updates the routing table; `ASK` redirects one command during migration.
 
-## Moving Slots Without Stopping the Cluster
+### Moving Slots Without Stopping the Cluster
 
 Slots are useful because they give Redis Cluster a movable unit of ownership.
 
@@ -554,7 +556,7 @@ Operationally, resharding is not free. Moving a cold slot may be cheap. Moving a
 
 **Operational consequence:** a slot is the unit of ownership, but the cost of moving it is determined by the keys and traffic inside it.
 
-## Why 16,384 Slots
+### Why 16,384 Slots
 
 The number of slots controls the tradeoff between rebalance granularity and metadata overhead.
 
@@ -566,7 +568,7 @@ If Redis had millions of slots, rebalancing could be very fine-grained, but ever
 
 It also gives Redis a fixed routing universe. Clients know there are always 16,384 possible slots, and the cluster only needs to tell them who owns each one.
 
-## Why This Model Works
+### Why This Model Works
 
 Redis Cluster routing works because it separates a stable calculation from changing ownership.
 
@@ -591,15 +593,15 @@ That is the core of Redis Cluster request routing: a fixed routing namespace, mo
 
 ---
 
-# 4. Internal Key Storage
+## 4. Internal Key Storage
 
-## After Routing, Redis Is Local Again
+### After Routing, Redis Is Local Again
 
 Once a command reaches the correct master, Redis Cluster mostly disappears from the hot path. The node does not perform a distributed lookup. It executes the command against local in-memory data structures, the same way a standalone Redis server would.
 
 For example, after the client routes `GET user:123` to the correct master, the server looks up `user:123` locally and returns the value. The cluster decided **where** the command should go; the Redis node decides **how** to execute it.
 
-## The `redisDb` Dictionary
+### The `redisDb` Dictionary
 
 Inside a Redis node, keys are stored in a database object commonly represented by `redisDb`. The main key dictionary maps Redis keys to Redis objects:
 
@@ -607,7 +609,7 @@ Inside a Redis node, keys are stored in a database object commonly represented b
 
 The value is a `redisObject`, which may represent a string, list, hash, set, sorted set, stream, or another Redis data type. The important point is that normal command execution is a local dictionary lookup followed by data-type-specific logic.
 
-## Why Redis Does Not Store Per-Slot Dictionaries
+### Why Redis Does Not Store Per-Slot Dictionaries
 
 Redis does not create one dictionary per hash slot. A node may own thousands of slots, but its keys live in the node's normal key dictionary.
 
@@ -617,7 +619,7 @@ Incremental rehashing works by gradually migrating entries from an old hash tabl
 
 This is also why slot movement has two different costs. Changing slot ownership is metadata. Moving the keys that belong to that slot is real work: Redis must identify keys for the slot and migrate them to the target node.
 
-## Operational Implication
+### Operational Implication
 
 The routing layer and the storage layer solve different problems.
 
@@ -629,9 +631,9 @@ Redis Cluster keeps those concerns separate. Slots make distributed ownership ma
 
 ---
 
-# 5. Cluster Metadata and Node Tables
+## 5. Cluster Metadata and Node Tables
 
-## Each Node Has a Local View
+### Each Node Has a Local View
 
 Redis Cluster does not keep cluster state in one external metadata service. Each Redis node keeps its own local view of the cluster.
 
@@ -639,7 +641,7 @@ That local view is stored in a **node table**. It is the node's working model of
 
 This local view is what makes decentralized coordination possible. A node can receive a command, decide whether it owns the relevant slot, redirect the client if it does not, detect peer failures, and participate in failover decisions using the metadata it already has locally.
 
-## What the Node Table Contains
+### What the Node Table Contains
 
 The node table contains several categories of metadata:
 
@@ -676,19 +678,19 @@ From this local table, a node can infer several things:
 - all listed links are currently connected,
 - a command for slot `12000` should be served by `fbd12...` or redirected there.
 
-## Why Node IDs Matter
+### Why Node IDs Matter
 
 Redis nodes have stable IDs because addresses can change. A node may restart, move to a different IP, or be reached through a different endpoint, but the cluster still needs a stable identity for membership and replication relationships.
 
 The node ID is that identity. It lets the cluster distinguish "this is the same Redis node at a new address" from "this is a different Redis node."
 
-## Why Epochs Exist
+### Why Epochs Exist
 
 In a decentralized system, two nodes may temporarily disagree about ownership or failover state. Redis uses epochs as logical clocks to order topology changes.
 
 An epoch does not make Redis Cluster a consensus database. It gives nodes a way to compare competing claims and prefer the newer cluster configuration. This matters during failover, slot migration, and recovery from partitions.
 
-## Metadata Is Local, Not Globally Synchronous
+### Metadata Is Local, Not Globally Synchronous
 
 Every node has a node table, but that does not mean every node always has the exact same table at the exact same instant. Cluster metadata spreads over the cluster bus and converges over time.
 
@@ -696,15 +698,15 @@ That is the central tradeoff. Redis avoids a central metadata service, but each 
 
 ---
 
-# 6. Gossip Protocol Internals
+## 6. Gossip Protocol Internals
 
-## Why Gossip Exists
+### Why Gossip Exists
 
 Every Redis node has a local node table, but those tables do not update themselves. When a node observes a failure, learns about a new node, or sees a topology change, that information has to spread to the rest of the cluster.
 
 Redis Cluster uses gossip for that propagation. Gossip is a practical fit for Redis because it does not require a central coordinator and it does not require every observation to be synchronously committed through a consensus log. Nodes exchange small pieces of cluster state until their local views converge.
 
-## PING and PONG Are Metadata Carriers
+### PING and PONG Are Metadata Carriers
 
 Redis Cluster nodes periodically send `PING` messages to other nodes over the cluster bus. The receiving node replies with `PONG`.
 
@@ -712,7 +714,7 @@ These messages are not only liveness checks. They also carry metadata about the 
 
 For example, when `M1` pings `M2`, the packet can include what `M1` currently believes about `M3`, replicas, failure flags, and topology state. `M2` can merge that information into its own node table if it is newer or previously unknown.
 
-## How a Gossip Exchange Works
+### How a Gossip Exchange Works
 
 A gossip exchange is a small state synchronization between two Redis nodes.
 
@@ -752,7 +754,7 @@ This is why gossip can spread information beyond direct neighbors. If `M1` tells
 
 ![Redis Cluster gossip propagation](/assets/img/redis/gossip_protocol.png)
 
-## From Local Suspicion to Cluster-Wide Failure
+### From Local Suspicion to Cluster-Wide Failure
 
 Failure detection starts locally. If `M1` stops receiving timely responses from `M3`, it does not immediately mean `M3` is globally dead. It may be a local network issue, a transient pause, or one node's limited view of the world.
 
@@ -769,7 +771,7 @@ This distinction is the reason Redis has both states:
 - **PFAIL:** local suspicion.
 - **FAIL:** cluster-confirmed failure.
 
-## Gossip Is Convergence, Not Consensus
+### Gossip Is Convergence, Not Consensus
 
 Gossip gives Redis Cluster eventual convergence, not instantaneous global agreement.
 
@@ -777,7 +779,7 @@ That distinction matters. During a failure or topology change, different nodes m
 
 This fits the Redis Cluster design: ordinary commands do not wait for a global consensus round, but the cluster still has a way to spread state, detect failures, and coordinate recovery.
 
-## Example: Failure Suspicion Spreading
+### Example: Failure Suspicion Spreading
 
 ```
 Cluster: masters M1, M2, M3, M4, M5
@@ -836,15 +838,15 @@ The exact timing depends on node timeouts, network behavior, and cluster size. T
 
 ---
 
-# 7. Replication Internals
+## 7. Replication Internals
 
-## Why Replication Exists
+### Why Replication Exists
 
 Replication gives Redis Cluster a recovery path when a master fails. A replica follows a master by receiving the master's write stream and applying those writes locally. If the master becomes unavailable, one of its replicas can be promoted and take over the master's slots.
 
 Replication is not primarily about making every read strongly consistent. It is about keeping a recent copy of a master's data available for failover.
 
-## The Write Path
+### The Write Path
 
 Redis Cluster replication is asynchronous. A write is accepted by the master, applied locally, and then propagated to replicas.
 
@@ -860,7 +862,7 @@ For example:
 
 The default acknowledgment is local to the master. It means `M1` accepted the command and applied it to its own in-memory state. It does not mean a quorum of replicas has applied the write.
 
-## When the Master Replies
+### When the Master Replies
 
 Redis Cluster does not use quorum writes by default.
 
@@ -877,7 +879,7 @@ That keeps write latency low because the client is not waiting for cross-node co
 
 Redis provides mechanisms such as `WAIT` that can ask the server to wait until a specified number of replicas acknowledge receiving recent writes. That can reduce the data-loss window for selected operations, but it is not the default Redis Cluster write path and it is not the same as a consensus commit. Redis still does not turn the write into a majority-agreed database transaction.
 
-## How Writes Reach Replicas
+### How Writes Reach Replicas
 
 Replicas keep long-lived replication connections to their master. The master does not open a new connection for every write.
 
@@ -889,7 +891,7 @@ Because the stream is asynchronous, replicas may be at different positions in th
 
 ![Redis asynchronous replication stream](/assets/img/redis/redis_replication.png)
 
-## Replication Offsets
+### Replication Offsets
 
 A replication offset is a position in the master's replication stream. The master's stream is ordered, and each replica records how far it has consumed that stream.
 
@@ -905,7 +907,7 @@ This does not mean `R1` is missing 20 keys. Offsets measure progress through the
 
 If `M1` fails at this moment, promoting `R1` is likely to lose less recent data than promoting `R2`. During failover, this matters because the most up-to-date replica is usually the safest promotion candidate.
 
-## Partial Resync and the Replication Backlog
+### Partial Resync and the Replication Backlog
 
 Temporary disconnects are common in real systems. A replica may lose its connection to the master for a few seconds and then reconnect.
 
@@ -942,7 +944,7 @@ The key decision happens at `Time 3`: can the master still replay the missing ra
 
 This keeps short interruptions cheap because the replica does not need to reload the full dataset. It only needs the part of the command stream it missed.
 
-## Full Resync
+### Full Resync
 
 Full resync is the fallback when partial resync cannot work. The usual reason is that the replica is too far behind and the master's backlog no longer contains the missing offset range.
 
@@ -978,7 +980,7 @@ Full resync is much more expensive than partial resync because it moves the data
 
 ![Redis partial resync versus full resync](/assets/img/redis/partial_full_resync.png)
 
-## Inspecting Replication
+### Inspecting Replication
 
 Replication should be observable because replica lag directly affects failover safety.
 
@@ -999,7 +1001,7 @@ Useful questions during an incident:
 - Is the backlog available for partial resync?
 - Did the replica fall back to full resync?
 
-## The Consistency Tradeoff
+### The Consistency Tradeoff
 
 The replication design creates an important distinction: a write can be acknowledged by the master before it is present on any replica.
 
@@ -1032,11 +1034,11 @@ Operationally, this means Redis Cluster is best used where a small window of los
 
 ---
 
-# 8. Failover Deep Dive
+## 8. Failover Deep Dive
 
 Failover is where Redis Cluster's earlier mechanisms come together: gossip detects the failed master, replication determines which replica is safest to promote, epochs order the topology change, and clients repair stale routing through redirects.
 
-## Example Topology
+### Example Topology
 
 Consider five masters and two replicas for `M1`:
 
@@ -1057,7 +1059,7 @@ Now suppose `M1` stops responding.
 
 ![Redis Cluster failover sequence](/assets/img/redis/failover.png)
 
-## Step 1: Failure Suspicion
+### Step 1: Failure Suspicion
 
 Failure detection starts the same way described in the gossip section. A master may stop receiving timely cluster-bus responses from `M1` and mark it as `PFAIL` locally.
 
@@ -1069,7 +1071,7 @@ M4: M1 is PFAIL
 
 These are still local suspicions. They become meaningful only as failure reports spread through gossip.
 
-## Step 2: Confirmed Failure
+### Step 2: Confirmed Failure
 
 As failure reports accumulate, a master may collect valid reports from a majority of masters. At that point, `M1` can be marked `FAIL`, and that `FAIL` state is gossiped through the cluster.
 
@@ -1081,7 +1083,7 @@ M2 marks M1 as FAIL and gossips the FAIL state.
 
 The cluster can now begin failover for the slots previously served by `M1`.
 
-## Step 3: Replica Eligibility
+### Step 3: Replica Eligibility
 
 The replicas of `M1` evaluate whether they are eligible to replace it. A replica that is too stale, disconnected for too long, or not in a healthy replication state may be a poor candidate.
 
@@ -1094,7 +1096,7 @@ R1b offset: 104700
 
 `R1a` has consumed more of `M1`'s replication stream than `R1b`, so it is the safer candidate. Promoting `R1a` is likely to lose less recent data.
 
-## Step 4: Election Delay
+### Step 4: Election Delay
 
 Replicas do not all try to promote themselves at exactly the same time. Redis uses delays to reduce collisions and to give better candidates a chance to act first.
 
@@ -1107,7 +1109,7 @@ R1b is further behind -> longer delay
 
 The goal is not just to promote any replica. The goal is to promote a replica that is available and reasonably current.
 
-## Step 5: Vote Request
+### Step 5: Vote Request
 
 A replica that wants to become master requests votes from the remaining masters. The voting masters decide whether to grant the vote based on the current epoch and failover rules.
 
@@ -1124,7 +1126,7 @@ R1a has majority and can promote itself.
 
 Votes prevent multiple replicas from safely promoting themselves for the same failed master in the same epoch. Epochs provide ordering so the cluster can distinguish older failover attempts from newer ones.
 
-## Step 6: Promotion and Slot Takeover
+### Step 6: Promotion and Slot Takeover
 
 After winning the election, `R1a` promotes itself to master and claims the slots previously owned by `M1`.
 
@@ -1138,7 +1140,7 @@ slots 0-5460 -> R1a
 
 This is a topology change. The promoted replica announces its new role and slot ownership through the cluster bus. Other nodes update their node tables as they receive the new state.
 
-## Step 7: Client Recovery
+### Step 7: Client Recovery
 
 Clients may still have the old slot map cached.
 
@@ -1156,7 +1158,7 @@ slots 0-5460 -> R1a
 
 When clients send requests using the old map, they may receive `MOVED` redirects from nodes that know the new owner. Cluster-aware clients update their slot maps and retry against `R1a`.
 
-## Step 8: Replica Reconfiguration
+### Step 8: Replica Reconfiguration
 
 After `R1a` becomes the new master, the remaining replica `R1b` should no longer follow the failed `M1`. It reconfigures to follow `R1a`.
 
@@ -1172,7 +1174,7 @@ R1b -> follows R1a
 
 The cluster has restored a writable owner for the affected slots, but it may still need operational attention: replacing the failed node, restoring replica count, and checking whether any acknowledged writes were lost.
 
-## What Failover Guarantees and What It Does Not
+### What Failover Guarantees and What It Does Not
 
 Redis Cluster failover is an availability mechanism. Its primary job is to restore a writable owner for the slots that belonged to the failed master.
 
@@ -1209,11 +1211,11 @@ The operational goal is not to eliminate that window inside Redis Cluster's defa
 
 ---
 
-# 9. Slot Migration and Resharding
+## 9. Slot Migration and Resharding
 
 Resharding is the process of changing which masters own which slots. It is how a Redis Cluster grows, shrinks, or rebalances load without changing the key-to-slot hash function.
 
-## Why Slots Move
+### Why Slots Move
 
 A cluster usually moves slots for one of three reasons:
 
@@ -1241,7 +1243,7 @@ M4 owns slots 4096-5460, 9551-10922, 15001-16383
 
 The exact ranges are operational choices. The important point is that slots move; keys keep hashing to the same slots.
 
-## Moving a Slot Has Two Layers
+### Moving a Slot Has Two Layers
 
 Moving a slot is not just changing metadata. It has two layers:
 
@@ -1252,7 +1254,7 @@ The metadata change is small. The key movement can be expensive.
 
 If slot `4200` contains three small keys, migration is cheap. If it contains large values or hot keys, migration can consume network bandwidth, CPU, memory allocator work, and event-loop time.
 
-## Migrating and Importing States
+### Migrating and Importing States
 
 Redis uses explicit migration states so the cluster can handle requests while a slot is in motion.
 
@@ -1268,7 +1270,7 @@ M4: slot 4200 is IMPORTING from M1
 
 During this window, some keys for slot `4200` may still be on `M1`, while others have already moved to `M4`.
 
-## The Key Migration Loop
+### The Key Migration Loop
 
 At a high level, resharding tools perform a loop like this:
 
@@ -1298,7 +1300,7 @@ CLUSTER SETSLOT 4200 NODE M4
 
 ![Redis slot migration and rebalancing](/assets/img/redis/routuing_slot_rebalancing.png)
 
-## Why ASK Exists During Migration
+### Why ASK Exists During Migration
 
 During migration, the cluster is in an intermediate state. The source is still the official owner for the slot, but some keys may already exist on the target.
 
@@ -1320,7 +1322,7 @@ When migration finishes and slot ownership changes permanently, stale clients re
 
 `ASK` is for the migration window. `MOVED` is for the final ownership change.
 
-## Operational Risks
+### Operational Risks
 
 Online resharding avoids a full cluster stop, but it is not free.
 
@@ -1334,13 +1336,13 @@ Operationally, resharding should be treated like live traffic engineering. It ne
 
 ---
 
-# 10. Consistency and Distributed Systems Tradeoffs
+## 10. Consistency and Distributed Systems Tradeoffs
 
 Redis Cluster is best understood as an availability- and latency-oriented distributed cache. It has coordination, failover, routing metadata, and replicas, but it does not provide the same consistency model as a consensus-backed database.
 
 The earlier sections described the mechanisms. This section names the tradeoffs those mechanisms create.
 
-## Asynchronous Replication Means Possible Write Loss
+### Asynchronous Replication Means Possible Write Loss
 
 The most important tradeoff is asynchronous replication.
 
@@ -1355,7 +1357,7 @@ Result: cart:123 may be missing.
 
 This is not a rare edge case in the consistency model. It is the direct consequence of choosing low-latency master acknowledgments instead of quorum commits.
 
-## Cluster Metadata Is Eventually Consistent
+### Cluster Metadata Is Eventually Consistent
 
 Redis Cluster metadata also converges over time.
 
@@ -1372,7 +1374,7 @@ Redis handles this through gossip, epochs, and redirects. The system is designed
 
 This is why `MOVED` and `ASK` are part of the design rather than exceptional accidents. They are how Redis corrects stale views while keeping the normal request path direct.
 
-## What Split-Brain Means
+### What Split-Brain Means
 
 Split-brain is a failure mode where two parts of a distributed system both believe they are allowed to act as the authority for the same data.
 
@@ -1392,7 +1394,7 @@ Danger:
 
 Now there are two histories for the same keys. Redis Cluster does not have a consensus log that can merge those histories into one strongly ordered result.
 
-## How Redis Reduces Split-Brain Risk
+### How Redis Reduces Split-Brain Risk
 
 Redis Cluster reduces split-brain risk with several mechanisms:
 
@@ -1404,7 +1406,7 @@ Redis Cluster reduces split-brain risk with several mechanisms:
 
 These mechanisms make accidental dual ownership less likely, but they are not the same as linearizable consensus. Redis Cluster is designed to recover availability quickly with bounded coordination, not to serialize every state transition through a globally replicated log.
 
-## CAP in Practical Terms
+### CAP in Practical Terms
 
 The CAP theorem is often discussed too abstractly. For Redis Cluster, the practical version is this:
 
@@ -1423,7 +1425,7 @@ automatic failover
 weaker consistency than consensus-backed databases
 ```
 
-## Comparison With Other Systems
+### Comparison With Other Systems
 
 Compared with Raft-based systems, Redis Cluster avoids a consensus round on every write. That keeps writes fast, but it means acknowledged writes can be lost during failover.
 
@@ -1431,7 +1433,7 @@ Compared with Memcached, Redis Cluster adds native partitioning, replication, re
 
 Compared with globally distributed databases, Redis Cluster is not trying to provide multi-region serializability or conflict resolution. It is a low-latency distributed cache architecture, usually deployed close to the applications that use it.
 
-## Operational Rule of Thumb
+### Operational Rule of Thumb
 
 Redis Cluster is a strong fit when the application can tolerate one of the following:
 
@@ -1444,7 +1446,7 @@ It is a poor fit when Redis itself must be the only durable source of truth for 
 
 ---
 
-# 11. Cross-AZ and Multi-Region Deployments
+## 11. Cross-AZ and Multi-Region Deployments
 
 Redis Cluster placement should be designed around failure domains. The two common questions are different:
 
@@ -1453,7 +1455,7 @@ Redis Cluster placement should be designed around failure domains. The two commo
 
 The first is usually yes. The second is usually no.
 
-## Cross-AZ Within One Region
+### Cross-AZ Within One Region
 
 Cross-AZ placement is the normal high-availability pattern for Redis Cluster.
 
@@ -1469,7 +1471,7 @@ If `AZ-a` fails, the cluster still has replicas outside the failed zone. One of 
 
 The tradeoff is latency. Cross-AZ replication is usually acceptable because zones within a region are designed for relatively low-latency communication. Replication lag may increase compared with same-AZ placement, but the availability gain is usually worth it.
 
-## Why Multi-Region Is Different
+### Why Multi-Region Is Different
 
 Spanning one Redis Cluster across regions is a different problem.
 
@@ -1484,7 +1486,7 @@ Regions have much higher and more variable latency than availability zones. That
 
 For example, if a Redis Cluster spans London and Virginia, a temporary network issue between regions may cause each side to see the other as unhealthy. Redis Cluster's gossip and failover model was not designed to make low-latency cache decisions across that kind of WAN boundary.
 
-## Recommended Multi-Region Pattern
+### Recommended Multi-Region Pattern
 
 For most systems, the safer pattern is region-local Redis Clusters:
 
@@ -1500,7 +1502,7 @@ Each region keeps cache access close to the application. The authoritative datab
 
 This model treats Redis as a regional acceleration layer, not as the global source of truth.
 
-## Disaster Recovery
+### Disaster Recovery
 
 Disaster recovery is usually handled outside the Redis Cluster control plane.
 
@@ -1516,11 +1518,11 @@ Redis Enterprise and some managed Redis offerings provide additional multi-regio
 
 ---
 
-# 12. Operating Redis at Scale
+## 12. Operating Redis at Scale
 
 Operating Redis Cluster well is mostly about keeping the theoretical tradeoffs visible in production. Hot keys, replica lag, stale client topology, memory pressure, and resharding load all show up as latency before they show up as clean failures.
 
-## Watch the Right Unit of Load
+### Watch the Right Unit of Load
 
 Cluster averages are often misleading. A Redis Cluster can look healthy overall while one master is saturated because it owns a hot slot or a hot key.
 
@@ -1536,7 +1538,7 @@ Useful signals include:
 
 The operational question is not only "is the cluster busy?" It is "which node, slot, tenant, or key is carrying the load?"
 
-## Detect Hot Keys Early
+### Detect Hot Keys Early
 
 Hashing spreads keys, not demand. A single key such as `checkout:new-flow`, `product:viral-item`, or `tenant:large-customer:config` can dominate one master.
 
@@ -1550,7 +1552,7 @@ Common mitigations include:
 
 Hot-key handling is application-specific. Redis Cluster can distribute ownership, but it cannot make an uneven workload uniform by itself.
 
-## Size Replication Backlogs Deliberately
+### Size Replication Backlogs Deliberately
 
 The replication backlog determines how much history a master can replay to a reconnecting replica.
 
@@ -1564,7 +1566,7 @@ required backlog window ~= write throughput * tolerated disconnect duration
 
 The goal is not to make full resync impossible. The goal is to make partial resync likely for normal transient failures.
 
-## Treat Resharding as Live Traffic Engineering
+### Treat Resharding as Live Traffic Engineering
 
 Resharding moves real keys through the same infrastructure serving application traffic. It should be planned and throttled.
 
@@ -1579,7 +1581,7 @@ Operationally, that means:
 
 The cluster may support online migration, but "online" does not mean "free."
 
-## Tune Failure Detection to the Network
+### Tune Failure Detection to the Network
 
 `cluster-node-timeout` controls how quickly Redis starts treating missed communication as suspicious. If it is too low for the environment, transient network jitter can become false failure detection. If it is too high, real failures take longer to recover.
 
@@ -1593,7 +1595,7 @@ The right value depends on:
 
 Failover settings should be tested under realistic network impairment, not chosen only from defaults.
 
-## Make Clients Part of the Reliability Model
+### Make Clients Part of the Reliability Model
 
 Redis Cluster clients are not passive TCP wrappers. They cache slot maps, follow redirects, retry commands, and refresh topology.
 
@@ -1607,7 +1609,7 @@ Production client behavior should be checked explicitly:
 
 Many Redis Cluster incidents are client behavior incidents: stale topology, retry storms, uneven connection pools, or clients that do not fully support cluster semantics.
 
-## Prevent Cache Stampedes
+### Prevent Cache Stampedes
 
 A cache miss can become a backend outage if many clients rebuild the same value at once.
 
@@ -1622,7 +1624,7 @@ Common patterns include:
 
 Redis Cluster solves distributed ownership. It does not automatically solve workload collapse when many clients miss the same key at the same time.
 
-## Monitor the Failure Path, Not Just the Happy Path
+### Monitor the Failure Path, Not Just the Happy Path
 
 The important dashboards are not only throughput and memory.
 
@@ -1642,7 +1644,7 @@ A production Redis Cluster should expose:
 
 The goal is to know whether the cluster can survive the next failure, not just whether it is serving traffic now.
 
-## Capacity Planning
+### Capacity Planning
 
 A Redis Cluster should not be sized only for average memory usage.
 
@@ -1661,7 +1663,7 @@ The practical target is boring headroom. Redis is usually placed on latency-sens
 
 ---
 
-# 13. Conclusion
+## 13. Conclusion
 
 Redis Cluster is a decentralized distributed cache architecture built around a small set of core ideas: fixed hash slots, client-side routing, node-to-node gossip, asynchronous replication, and replica promotion.
 

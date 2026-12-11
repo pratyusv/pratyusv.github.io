@@ -6,11 +6,13 @@ date: 2021-05-01 08:12:00-0400
 description: "A connected walkthrough of the original Google File System design: chunk lookup, lease-based writes, atomic record append, relaxed consistency, stale replicas, re-replication, snapshots, and garbage collection."
 tags: [gfs, distributed-systems, storage, replication, leases, file-systems]
 categories: ['Distributed Systems Components']
+topic: "Storage & Databases"
+list_title: "GFS"
 ---
 
-# 1. From One File Server to GFS
+## 1. From One File Server to GFS
 
-## Begin With a Conventional File Server
+### Begin With a Conventional File Server
 
 A small crawler can write its files through one server:
 
@@ -31,7 +33,7 @@ those responsibilities deliberately.
 
 ![A conventional file server and GFS place metadata and bulk data on different paths](/assets/img/gfs-internals/file-server-vs-gfs.svg)
 
-## What GFS Adds
+### What GFS Adds
 
 GFS presents one file namespace while storing each file as replicated chunks
 across many chunkservers. A master owns the small metadata and control problem;
@@ -47,7 +49,7 @@ semantics would need a different design.
 
 ![GFS fits large append-oriented files rather than every filesystem workload](/assets/img/gfs-internals/workload-fit.svg)
 
-## One Record's Journey Through GFS
+### One Record's Journey Through GFS
 
 This article examines the Google File System described in the original 2003
 paper. It is a historical system design, not a claim about Google's current
@@ -97,7 +99,7 @@ This one record will connect every section:
 
 ![The Atlas record's complete GFS setting](/assets/img/gfs-internals/story-overview.svg)
 
-## The Workload Shaped the File System
+### The Workload Shaped the File System
 
 GFS did not aim to be a low-latency POSIX file system for arbitrary small files.
 Its assumptions were specific:
@@ -121,7 +123,7 @@ contains that problem.
 
 ---
 
-# 2. The Physical Shape of Atlas
+## 2. The Physical Shape of Atlas
 
 A GFS cluster has three actor types:
 
@@ -140,7 +142,7 @@ This creates two planes:
 
 ![GFS control plane and data plane](/assets/img/gfs-internals/architecture.svg)
 
-## One Master Does Not Mean All Traffic Goes Through It
+### One Master Does Not Mean All Traffic Goes Through It
 
 For a read, Atlas contacts the master only on a metadata-cache miss. It then
 streams bytes directly from a nearby replica. For a mutation, it contacts the
@@ -151,7 +153,7 @@ Keeping bulk data away from the master is the core scaling move. The master can
 make globally informed decisions because its requests are small and metadata
 is cached by clients.
 
-## Replicas Cross Failure Domains
+### Replicas Cross Failure Domains
 
 The default replication goal in the paper was three. GFS placed replicas across
 machines and racks. Rack diversity survives a shared switch or power failure
@@ -164,7 +166,7 @@ large file onto those actors.
 
 ---
 
-# 3. A File Becomes Fixed-Size Chunks
+## 3. A File Becomes Fixed-Size Chunks
 
 The original GFS divides files into 64 MiB chunks. Each chunk receives a
 globally unique, immutable 64-bit handle when created. Chunkservers store a
@@ -184,7 +186,7 @@ preallocating all 64 MiB on disk.
 
 ![File offsets, chunk indexes, handles, and replicas](/assets/img/gfs-internals/file-layout.svg)
 
-## Mapping an Offset
+### Mapping an Offset
 
 For chunk size `S = 64 MiB`:
 
@@ -196,7 +198,7 @@ offset_in_chunk = file_offset mod S
 The client sends `(pathname, chunk_index)` to the master—not the full data
 request. The master maps that logical position to `H9F3` and replica locations.
 
-## Why Such Large Chunks?
+### Why Such Large Chunks?
 
 Large chunks reduce several costs:
 
@@ -214,7 +216,7 @@ Large chunks reduce metadata scale; they do not guarantee load balance.
 
 ---
 
-# 4. What the Master Knows—and What It Relearns
+## 4. What the Master Knows—and What It Relearns
 
 The master keeps three major metadata categories in memory:
 
@@ -224,7 +226,7 @@ The master keeps three major metadata categories in memory:
 
 Not all three have the same durability strategy.
 
-## Persisted Metadata
+### Persisted Metadata
 
 Namespace mutations and file-to-chunk mappings are recorded in the master's
 operation log. The log is replicated remotely, and a metadata change becomes
@@ -234,7 +236,7 @@ The operation log is both recovery state and a logical timeline. It orders
 concurrent namespace changes and gives files, chunks, and versions stable
 identities.
 
-## Reconstructed Locations
+### Reconstructed Locations
 
 Replica locations are not persisted in the master log. On startup, the master
 asks chunkservers which handles and versions they actually store. Heartbeats
@@ -247,7 +249,7 @@ physically exist, so the master rebuilds that location view from reality.
 
 ![Persisted master metadata versus reconstructed locations](/assets/img/gfs-internals/master-state.svg)
 
-## Checkpoints Bound Recovery
+### Checkpoints Bound Recovery
 
 Replaying an ever-growing operation log would make master restart slower over
 time. The master periodically creates a compact checkpoint, switches to a new
@@ -268,15 +270,15 @@ operation: a read.
 
 ---
 
-# 5. Reading Avoids the Master After Lookup
+## 5. Reading Avoids the Master After Lookup
 
 Suppose consumer `R2` reads file offset 140 MiB.
 
-## Step 1: Calculate the Chunk Index
+### Step 1: Calculate the Chunk Index
 
 The client library computes chunk index 2 and an offset within that chunk.
 
-## Step 2: Resolve Metadata
+### Step 2: Resolve Metadata
 
 On a cache miss, it sends:
 
@@ -288,7 +290,7 @@ The master responds with handle `H9F3`, its current version, and valid replica
 locations `CS-A`, `CS-B`, and `CS-C`. The client caches the mapping for a
 limited time.
 
-## Step 3: Read a Nearby Replica
+### Step 3: Read a Nearby Replica
 
 The client chooses a nearby replica, perhaps `CS-B`, and sends:
 
@@ -314,7 +316,7 @@ apply concurrent changes in the same order.
 
 ---
 
-# 6. A Lease Creates One Mutation Order
+## 6. A Lease Creates One Mutation Order
 
 All three replicas can store `H9F3`, but the master grants one of them a lease
 and calls it the **primary**. Assume `CS-A` holds the lease.
@@ -331,7 +333,7 @@ lease-grant order chosen by master
 
 Every secondary applies mutations in the primary's assigned order.
 
-## Granting Safely
+### Granting Safely
 
 Before granting a new lease, the master increments the chunk version—for
 example from 12 to 13—and tells all up-to-date replicas. The master and those
@@ -340,7 +342,7 @@ replicas persist version 13 before the client receives the lease information.
 If `CS-C` is unavailable and misses this version bump, it remains at version 12
 and is now stale. It cannot silently return later as an eligible primary.
 
-## Expiration Prevents Two Valid Primaries
+### Expiration Prevents Two Valid Primaries
 
 The original design used a 60-second initial lease that could be extended via
 heartbeat traffic while the chunk remained active. If the master loses contact
@@ -356,12 +358,12 @@ separates data distribution from mutation control.
 
 ---
 
-# 7. Data Flow and Control Flow Take Different Routes
+## 7. Data Flow and Control Flow Take Different Routes
 
 Producer `P7` has the bytes for `crawl-7:1042` and cached metadata identifying
 `CS-A` as primary with `CS-B` and `CS-C` as secondaries.
 
-## Phase A: Push the Bytes
+### Phase A: Push the Bytes
 
 The client pushes the record through a topology-aware linear chain:
 
@@ -377,7 +379,7 @@ instead of splitting it among every replica.
 The chunkservers hold the bytes in an internal LRU buffer identified by a data
 ID. No file mutation has happened yet.
 
-## Phase B: Order the Mutation
+### Phase B: Order the Mutation
 
 After every replica acknowledges receipt of the bytes, `P7` sends an append
 request containing the data ID to primary `CS-A`.
@@ -405,7 +407,7 @@ Control follows authority. Data follows topology.
 
 ---
 
-# 8. Two Writers, One Primary Order
+## 8. Two Writers, One Primary Order
 
 Now producers `P7` and `P9` append concurrently. Network timing delivers P9's
 control request first even though P7 began first.
@@ -426,7 +428,7 @@ The primary's order is not necessarily client start time, wall-clock order, or
 data-pipeline arrival order. It is the order that makes replicas converge for
 successful individual mutations.
 
-## A Lease Is Not Consensus Per Write
+### A Lease Is Not Consensus Per Write
 
 The master establishes the temporary authority and protects transitions with
 expiration and version numbers. Once the lease exists, the primary orders many
@@ -442,7 +444,7 @@ That weakness becomes visible in GFS's signature API: atomic record append.
 
 ---
 
-# 9. Atomic Record Append Means At Least Once
+## 9. Atomic Record Append Means At Least Once
 
 In a normal write, the application chooses the offset. Concurrent overlapping
 writes can intermix fragments. In a **record append**, the application supplies
@@ -451,20 +453,20 @@ only the record; GFS chooses the offset and returns it.
 For `crawl-7:1042`, primary `CS-A` checks whether the record fits in the current
 chunk.
 
-## If the Record Fits
+### If the Record Fits
 
 The primary selects one offset, writes the record contiguously, and tells every
 secondary to use the same offset. A successful reply means the record was
 written as one atomic byte sequence at least once.
 
-## If It Does Not Fit
+### If It Does Not Fit
 
 The primary pads the remainder of `H9F3` to the 64 MiB boundary, directs
 secondaries to do the same, and tells the client to retry on the next chunk.
 The original design restricted an append record to at most one quarter of the
 chunk size, limiting worst-case fragmentation.
 
-## If the Reply Is Lost
+### If the Reply Is Lost
 
 Suppose every replica writes `crawl-7:1042`, but the success reply disappears.
 `P7` cannot distinguish success from failure. It retries, and GFS may append the
@@ -483,7 +485,7 @@ possibly with padding and duplicates between valid records
 
 It is not exactly once.
 
-## C++: Make Records Self-Validating
+### C++: Make Records Self-Validating
 
 Atlas makes the storage contract explicit in each record:
 
@@ -508,7 +510,7 @@ Atlas supplies exactly-once processing semantics where needed.
 
 ---
 
-# 10. Defined, Consistent, and Inconsistent Regions
+## 10. Defined, Consistent, and Inconsistent Regions
 
 GFS uses precise words for file-region state:
 
@@ -535,7 +537,7 @@ participates in one globally linearizable byte history. It fits append-oriented
 analytics because applications already frame, checksum, identify, and
 checkpoint their records.
 
-## Why a Failed Mutation Can Leave Bytes
+### Why a Failed Mutation Can Leave Bytes
 
 If `CS-A` and `CS-B` apply serial 106 but `CS-C` reports an error, the primary
 returns failure. Retrying may later make the intended range defined, but before
@@ -549,7 +551,7 @@ offline and missed an entire lease period.
 
 ---
 
-# 11. A Missed Version Turns a Replica Stale
+## 11. A Missed Version Turns a Replica Stale
 
 Assume `CS-C` goes offline while `H9F3` is at version 13. The lease on `CS-A`
 expires. To grant `CS-B` a new lease, the master advances the chunk to version
@@ -577,7 +579,7 @@ Version numbers are fencing tokens for chunk-replica generations. The old
 replica can retain plausible bytes and a valid handle; its lower version is
 what makes those bytes ineligible.
 
-## Cached Locations Create a Small Window
+### Cached Locations Create a Small Window
 
 A client can still hold an old cached location for `CS-C`. Until that metadata
 expires or the file is reopened, it may contact the stale server. In the
@@ -589,7 +591,7 @@ must now restore the replication goal without putting itself on the data path.
 
 ---
 
-# 12. Re-Replication Repairs Redundancy
+## 12. Re-Replication Repairs Redundancy
 
 The master continuously scans its in-memory metadata. When a chunk falls below
 its replication goal, it schedules a clone from a valid source replica directly
@@ -620,7 +622,7 @@ CS-D version 14   <- cloned from a valid source
 The stale copy on `CS-C` is not upgraded in place and trusted. It is treated as
 garbage, while a known-current source creates a fresh replica.
 
-## Checksums Detect Silent Corruption
+### Checksums Detect Silent Corruption
 
 Availability failure is visible; disk corruption may not be. Each chunkserver
 maintains independent checksums for 64 KiB blocks in the original design. A
@@ -640,13 +642,13 @@ own stored bytes against its own checksums.
 
 ---
 
-# 13. Master Failure and Recovery
+## 13. Master Failure and Recovery
 
 The data plane survives on chunkservers, but namespace and lease decisions need
 the master. The original design protects master state with replicated operation
 logs and checkpoints.
 
-## Recovery Sequence
+### Recovery Sequence
 
 1. monitoring starts a master process;
 2. it loads the newest complete checkpoint;
@@ -661,7 +663,7 @@ Clients use a canonical master name, so external infrastructure can repoint it
 when the process moves. Shadow masters provide read-only metadata access and
 follow the replicated log, but may be slightly stale.
 
-## What the Master Can Lose and Relearn
+### What the Master Can Lose and Relearn
 
 The distinction from section 4 now becomes operational:
 
@@ -675,7 +677,7 @@ The distinction from section 4 now becomes operational:
 
 Persist semantic truth. Reconstruct physical observation.
 
-## Single-Master Tradeoff
+### Single-Master Tradeoff
 
 One master simplifies placement, namespace locking, snapshots, chunk creation,
 and re-replication. It can scan the whole metadata set and make globally
@@ -688,7 +690,7 @@ low-latency metadata operations fit the design poorly.
 
 ---
 
-# 14. Snapshot Uses Copy-on-Write Chunks
+## 14. Snapshot Uses Copy-on-Write Chunks
 
 Atlas wants a stable experimental view of `/crawl/2026-08-17` without copying
 hundreds of gigabytes immediately.
@@ -718,7 +720,7 @@ bulk data through itself.
 
 ---
 
-# 15. Deletion Becomes Garbage Collection
+## 15. Deletion Becomes Garbage Collection
 
 When Atlas deletes the daily file, GFS does not synchronously send a perfectly
 reliable delete RPC to every replica.
@@ -751,46 +753,46 @@ metadata graph is not useful file state.
 
 ---
 
-# 16. Failure Scenarios in the Atlas Story
+## 16. Failure Scenarios in the Atlas Story
 
-## The Primary Crashes Before Ordering
+### The Primary Crashes Before Ordering
 
 No serial number is assigned and no secondary mutation command is sent. The
 client refreshes lease metadata and retries after a new primary is safe.
 
-## The Primary Crashes After Some Replicas Apply
+### The Primary Crashes After Some Replicas Apply
 
 The client sees failure or timeout, while a subset may contain the mutation.
 The region is inconsistent. A retry through the valid lease path is required;
 the application cannot assume rollback.
 
-## The Client Loses a Success Reply
+### The Client Loses a Success Reply
 
 The outcome is unknown. A record-append retry can create a duplicate. Atlas's
 stable record ID makes the duplicate recognizable.
 
-## A Secondary Misses an Entire Lease Generation
+### A Secondary Misses an Entire Lease Generation
 
 Its chunk version stays behind. The master excludes and garbage-collects it,
 then clones from a valid version.
 
-## A Disk Silently Corrupts a Block
+### A Disk Silently Corrupts a Block
 
 The serving chunkserver's checksum detects the mismatch. The client reads a
 different replica while the master replaces the corrupt one.
 
-## A Rack Fails
+### A Rack Fails
 
 Cross-rack placement preserves replicas elsewhere. The master prioritizes
 under-replicated chunks and throttles cloning to balance recovery with live
 traffic.
 
-## The Master Restarts
+### The Master Restarts
 
 Checkpoint and log restore logical metadata; chunkserver reports reconstruct
 physical locations. Existing chunk bytes never need to pass through the master.
 
-## Every Replica Is Lost
+### Every Replica Is Lost
 
 GFS cannot reconstruct the chunk from nothing. It returns a clear unavailable
 or data-loss error rather than manufacturing bytes. Replication reduces risk;
@@ -798,9 +800,9 @@ it does not make loss impossible.
 
 ---
 
-# 17. Operating and Capacity Implications
+## 17. Operating and Capacity Implications
 
-## The Real Units of Capacity
+### The Real Units of Capacity
 
 Logical file bytes expand through replication:
 
@@ -816,7 +818,7 @@ Recovery consumes the same disks and rack links as foreground traffic. A
 cluster sized only for healthy steady state can collapse under the clone load
 created by a rack failure.
 
-## Monitor the Story's Transitions
+### Monitor the Story's Transitions
 
 Useful signals include:
 
@@ -832,7 +834,7 @@ Useful signals include:
 - garbage-collection backlog and reclaimable bytes;
 - client retries, unknown outcomes, and duplicate-record rate.
 
-## Test More Than a Clean Crash
+### Test More Than a Clean Crash
 
 Atlas should rehearse:
 
@@ -850,7 +852,7 @@ between operations.
 
 ---
 
-# 18. The Whole Record, End to End
+## 18. The Whole Record, End to End
 
 The complete `crawl-7:1042` journey is now one connected history:
 
@@ -891,7 +893,7 @@ Each mechanism exists because the previous step introduces a risk:
 
 ---
 
-# 19. What GFS Guarantees—and What It Does Not
+## 19. What GFS Guarantees—and What It Does Not
 
 The original GFS design provides:
 
@@ -925,7 +927,7 @@ defined prefix.
 
 ---
 
-# 20. Conclusion
+## 20. Conclusion
 
 GFS is memorable not because each mechanism was unprecedented, but because the
 mechanisms fit one workload coherently.
@@ -959,7 +961,7 @@ failure, retry, and recovery ordinary parts of the design.
 
 ---
 
-# References
+## References
 
 1. [The Google File System — Google Research](https://research.google.com/archive/gfs.html)
 2. [The Google File System paper (SOSP 2003)](https://static.googleusercontent.com/media/research.google.com/en/us/archive/gfs-sosp2003.pdf)

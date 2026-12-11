@@ -8,6 +8,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, constructors, destructors, rule-of-five, ownership, move-semantics]
+topic: "Ownership & Language"
 ---
 
 C++ uses constructors, a destructor, and assignment operators to control how objects are created, copied, moved, replaced, and destroyed. These operations matter when an object owns memory that must be freed, a file that must be closed, or another resource that needs cleanup.

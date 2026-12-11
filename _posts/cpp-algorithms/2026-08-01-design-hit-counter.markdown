@@ -5,6 +5,7 @@ title: Design a Hit Counter
 date: 2026-08-01 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, design, ring-buffer, time-window, interview]
+topic: "Caches, Ranking & Scheduling"
 ---
 
 ## Problem

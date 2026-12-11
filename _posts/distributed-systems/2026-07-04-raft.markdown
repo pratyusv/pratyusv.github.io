@@ -6,9 +6,11 @@ date: 2026-07-04 00:00:00-0000
 description: "A step-by-step examination of Raft writes, reads, leader election, and recovery, following the log and database state on three replicas."
 tags: [raft, consensus, distributed-systems, replication, system-design]
 categories: ['Distributed Systems Components']
+topic: "Replication & Consensus"
+list_title: "Raft"
 ---
 
-# 1. A Replicated Database
+## 1. A Replicated Database
 
 Consider a key-value database running on three nodes: A, B, and C. Each node has its own copy of the data. A client sends `SET x = 10`; the database must preserve that write even if one node fails and must prevent replicas from applying conflicting writes.
 
@@ -16,7 +18,7 @@ Raft coordinates this through a replicated log. One node acts as leader, orders 
 
 Raft assumes crash failures: nodes may stop, restart, or lose connectivity, but do not deliberately send false information. It is used in databases, metadata stores, configuration services such as etcd and Consul, and coordination systems.
 
-## What Each Node Contains
+### What Each Node Contains
 
 | Component | Role in this database |
 | --- | --- |
@@ -39,13 +41,13 @@ state/             -> storage-engine files containing the applied data
 
 The state machine must be deterministic: the same starting state and ordered commands must produce the same logical result. Replicas can have different file layouts or cache contents while storing the same values.
 
-## System Overview
+### System Overview
 
 {% include figure.html path="assets/img/raft/system-overview.svg" alt="Raft overview: leader A replicates log entries to B and C; each node applies committed commands to its local storage engine." caption="One Raft group. The nodes are shown after applying the same command; they do not have to apply it simultaneously." %}
 
 ---
 
-# 2. Write Path: Follow One Command
+## 2. Write Path: Follow One Command
 
 To understand how Raft processes a write, a node is separated into two independent components:
 
@@ -58,7 +60,7 @@ To understand how Raft processes a write, a node is separated into two independe
 lastLogIndex                        commitIndex / lastApplied
 ```
 
-## The Three Progress Indices
+### The Three Progress Indices
 
 Every node tracks three monotonic sequence numbers to manage this pipeline:
 
@@ -85,7 +87,7 @@ while lastApplied < commitIndex:
     lastApplied += 1
 ```
 
-## Starting State
+### Starting State
 
 All three nodes (A, B, C) start fully synchronized at index 100 in Term 7:
 
@@ -99,7 +101,7 @@ Client sends `SET x = 10` to Leader A.
 
 ---
 
-## Step 1: Leader Appends to Local Log
+### Step 1: Leader Appends to Local Log
 
 Leader A writes the command to its local Raft log at index 101.
 
@@ -113,7 +115,7 @@ Leader A writes the command to its local Raft log at index 101.
 
 ---
 
-## Step 2: Leader Replicates to Followers
+### Step 2: Leader Replicates to Followers
 
 A sends `AppendEntries` RPC to followers B and C containing entry 101. Message to C is delayed in the network.
 
@@ -127,7 +129,7 @@ Follower B appends entry 101 to its local log and returns a success response to 
 
 ---
 
-## Step 3: Leader Reaches Quorum and Commits
+### Step 3: Leader Reaches Quorum and Commits
 
 Leader A receives B's ACK. Entry 101 is now stored on a majority of nodes (A and B).
 
@@ -141,7 +143,7 @@ A advances its `commitIndex` to 101. The write is now durable and committed clus
 
 ---
 
-## Step 4: Leader Applies Command and Responds
+### Step 4: Leader Applies Command and Responds
 
 Leader A's background application loop sees `lastApplied (100) < commitIndex (101)`. It executes `SET x = 10` against its database, advances `lastApplied` to 101, and responds to the client.
 
@@ -153,7 +155,7 @@ Leader A's background application loop sees `lastApplied (100) < commitIndex (10
 
 ---
 
-## Step 5: Follower Catches Up
+### Step 5: Follower Catches Up
 
 On the next heartbeat or subsequent RPC, Leader A sends `leaderCommit = 101` to B.
 
@@ -170,7 +172,7 @@ B advances `commitIndex` to 101, triggers its application loop, advances `lastAp
 
 ---
 
-# 3. Read Path: Which Value Can Be Returned?
+## 3. Read Path: Which Value Can Be Returned?
 
 A read queries the local storage engine. It does not replay the Raft log to reconstruct `x` on every request.
 
@@ -184,13 +186,13 @@ Return to the state immediately after Step 5:
 
 The client has received success for `SET x = 10` and now sends `GET x`. There are no subsequent writes in this example.
 
-## Reading a Follower Without Coordination
+### Reading a Follower Without Coordination
 
 B's database contains 5. Its log contains the new command, but B has neither learned commitment nor applied it. An explicitly stale follower read may therefore return 5.
 
 For a linearizable read, this is insufficient: a read started after the successful write must reflect that write. B must establish a safe read position and apply through it before returning a value.
 
-## Reading Through the Leader
+### Reading Through the Leader
 
 A currently stores 10, but simply calling itself leader is insufficient. A could have lost contact with the others while they elected a replacement.
 
@@ -209,9 +211,9 @@ If A is isolated from B and C, it cannot complete the quorum check. It must wait
 
 ---
 
-# 4. Leader Election: Replacing A
+## 4. Leader Election: Replacing A
 
-## A Fails Before C Catches Up
+### A Fails Before C Catches Up
 
 Branch from the write example after Step 5: A crashes, B has entry 101 but still believes only 100 is committed, and C has entries through 100.
 
@@ -223,7 +225,7 @@ Branch from the write example after Step 5: A crashes, B has entry 101 but still
 
 Followers normally receive AppendEntries heartbeats. Without valid leader communication, their election timers eventually expire. Suppose B times out first.
 
-## B Requests Votes in Term 8
+### B Requests Votes in Term 8
 
 B becomes a candidate, increments its term to 8, persists its vote for itself, and sends:
 
@@ -257,7 +259,7 @@ B has two votes out of three. The election changes roles and terms; it does not 
 
 `currentTerm` and `votedFor` are durable. Otherwise, a node could vote, restart, and vote for another candidate in the same term. A node that observes a higher term updates its term and becomes a follower. Thus A steps down when it returns and learns of term 8.
 
-## Why C Cannot Win This Election First
+### Why C Cannot Win This Election First
 
 If C had timed out first, its request would advertise last index 100, term 7. B would reject it because B has index 101 from the same term. With A offline, C could obtain only its own vote.
 
@@ -271,7 +273,7 @@ or (candidate.lastLogTerm == voter.lastLogTerm
 
 For example, a candidate ending at index 98 in term 8 is considered more up to date than a voter ending at index 101 in term 7. A longer log alone does not win. The candidate's election `term` is a separate value: participating in newer elections does not make old log contents fresher.
 
-## How B Applies the Inherited Entry
+### How B Applies the Inherited Entry
 
 Entry 101 was committed by A, but B has not learned that fact. B cannot commit an older-term entry merely by counting its copies. It can append a no-op entry in its own term:
 
@@ -292,7 +294,7 @@ B sends C the missing entries. Once B and C durably store entry 102, B can commi
 
 The previously successful write survives A's crash even though neither surviving node had applied it before the election.
 
-## Split Votes
+### Split Votes
 
 In the same three-node group, B and C may time out together and each vote for itself in term 8. With A offline, neither gets a majority. They retry in a later term with randomized election timeouts. If B's next timeout expires first, it may collect C's vote before C starts another election.
 
@@ -300,9 +302,9 @@ For a fixed group of `N` voters, a majority is `floor(N / 2) + 1`. Any two major
 
 ---
 
-# 5. Repairing a Follower's Log
+## 5. Repairing a Follower's Log
 
-## A Follower Is Missing Entries
+### A Follower Is Missing Entries
 
 Consider a separate catch-up case in term 7. A has committed through 101; C has only entries through 98. Assume their entry 98 matches.
 
@@ -327,7 +329,7 @@ The leader tracks two values per follower:
 
 The leader calculates quorum replication from this progress and its own log. It does not poll a separate quorum service. Conflict hints can reduce the number of retries.
 
-## A Follower Has Conflicting Entries
+### A Follower Has Conflicting Entries
 
 A mismatch can also mean that a follower has an uncommitted entry from an earlier leader. Each pair below is `index:term`; assume the current leader is operating in a later term than those shown:
 
@@ -344,7 +346,7 @@ Follower repaired:  98:6  99:7  100:7  101:7
 
 Only uncommitted conflicting entries can be replaced. This is why replicas apply commands after commitment: an applied command must not later disappear during log repair.
 
-## Bounding the Follower's Commit Index
+### Bounding the Follower's Commit Index
 
 A follower must not commit beyond the matching prefix established by a successful AppendEntries. For contiguous entries, that prefix ends at `prevLogIndex + len(entries)`:
 
@@ -357,9 +359,9 @@ An empty heartbeat establishes a prefix only through `prevLogIndex`. A rejected 
 
 ---
 
-# 6. Crashes, Retries, and Snapshots
+## 6. Crashes, Retries, and Snapshots
 
-## Where the Write Stops
+### Where the Write Stops
 
 Return to `SET x = 10` at index 101 in term 7:
 
@@ -372,7 +374,7 @@ Return to `SET x = 10` at index 101 in term 7:
 
 The client cannot distinguish these cases from a timeout. For `SET x = 10`, repeating the command has the same effect in this isolated example. For `INCREMENT x`, replaying a new request could increment twice. Services use request IDs or client sequence numbers, with replicated deduplication state, to recognize retries.
 
-## Recovering Local Application State
+### Recovering Local Application State
 
 The Raft log supports replicated ordering and recovery. A storage-engine WAL, when present, supports local recovery of the engine's updates. Whether the integration uses both logs and when it flushes them are implementation choices.
 
@@ -380,7 +382,7 @@ A restart must recover a consistent pair: application state and the log position
 
 A successful write does not require every modified page or SSTable to have reached its final on-disk layout. It requires sufficient durable recovery information. Background flushes and compaction may continue later.
 
-## When Log Replay Is No Longer Available
+### When Log Replay Is No Longer Available
 
 Snapshots bound log growth. Suppose the application has applied through index 10,000 and safely stores:
 
@@ -404,15 +406,15 @@ Snapshot creation, installation, and log truncation must preserve a consistent r
 
 ---
 
-# 7. Partitions and Safety
+## 7. Partitions and Safety
 
-## A Is Isolated from B and C
+### A Is Isolated from B and C
 
 A cannot obtain a majority for new writes or complete quorum-confirmed reads. B and C can elect a new leader and continue. A may still believe it is leader until it learns the newer term, but that belief does not allow it to commit entries alone.
 
 With fewer than two reachable voters in this three-node group, new writes stop. Raft preserves committed history rather than allowing both sides of a partition to commit conflicting operations.
 
-## Protocol Guarantees
+### Protocol Guarantees
 
 | Property | Guarantee | Mechanism |
 | --- | --- | --- |
@@ -426,7 +428,7 @@ For example, after one replica applies `SET x = 10` at index 101, another cannot
 
 ---
 
-# 8. Operational Limits
+## 8. Operational Limits
 
 | Concern | Consequence |
 | --- | --- |
@@ -438,7 +440,7 @@ For example, after one replica applies `SET x = 10` at index 101, another cannot
 | Membership changes | Changes must preserve safe quorum overlap. Joint consensus uses majorities of both old and new configurations during transition. |
 | Service integration | Requires validation, deduplication, read policies, snapshots, backups, monitoring, repair, and client retry handling. |
 
-## Fault-Model Boundary
+### Fault-Model Boundary
 
 Raft assumes a follower truthfully acknowledges durable storage. It does not handle a node that lies about its log or sends conflicting fabricated messages.
 
@@ -446,7 +448,7 @@ Byzantine fault-tolerant protocols address arbitrary or malicious behavior. A co
 
 ---
 
-# 9. Revision Summary
+## 9. Revision Summary
 
 - **Stored:** an entry exists in a node's durable log.
 - **Committed:** the protocol has established that the entry must be preserved; a follower learns this through `leaderCommit`.

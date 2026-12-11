@@ -9,9 +9,10 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, templates, generic-programming, concepts, metaprogramming, compile-time, library-design]
+topic: "Ownership & Language"
 ---
 
-# 1. Start With One Function
+## 1. Start With One Function
 
 Suppose an application needs to return the larger of two integers:
 
@@ -55,7 +56,7 @@ That model explains both the strength and the cost of templates:
 
 This guide uses C++20 as its baseline. Features introduced in earlier standards are identified where the history helps explain modern code.
 
-## Generic Programming and Metaprogramming
+### Generic Programming and Metaprogramming
 
 The terms are related but not identical.
 
@@ -74,9 +75,9 @@ Modern C++ also provides `constexpr`, `consteval`, `if constexpr`, and concepts.
 | Compute or transform a type | Type trait or alias template |
 | Reject runtime evaluation | `consteval` function |
 
-# 2. Function Templates and Deduction
+## 2. Function Templates and Deduction
 
-## Template Parameters and Arguments
+### Template Parameters and Arguments
 
 In this declaration, `T` is a template parameter:
 
@@ -101,7 +102,7 @@ void second(T value);
 
 `typename` often reads more directly because the parameter need not be a class.
 
-## Let the Compiler Deduce Arguments
+### Let the Compiler Deduce Arguments
 
 Function template arguments are usually deduced from call arguments:
 
@@ -123,7 +124,7 @@ auto value = square<double>(3);  // converts 3 to double
 
 Prefer deduction when it expresses the intended type. Explicit arguments are useful when a parameter cannot be deduced or when a deliberate conversion is part of the call.
 
-## One Parameter Means One Deduced Type
+### One Parameter Means One Deduced Type
 
 The first version of `larger` requires both arguments to produce the same `T`:
 
@@ -151,7 +152,7 @@ auto value = larger(3, 4.5);  // Result is double
 
 This is a semantic decision, not merely a syntax fix. The interface now promises that mixed types are supported and that `std::common_type` describes the result.
 
-## How Parameter Form Changes Deduction
+### How Parameter Form Changes Deduction
 
 These common parameter forms behave differently:
 
@@ -181,7 +182,7 @@ by_reference(values);        // T is int[3]
 
 Choose the parameter form from the function's ownership and mutation semantics first. Its deduction behavior should follow that design.
 
-## Overload Resolution Still Applies
+### Overload Resolution Still Applies
 
 Templates participate in the normal overload set:
 
@@ -203,9 +204,9 @@ auto second = describe(2.5);   // template with T = double
 
 The compiler first determines viable candidates, then ranks them. A non-template function is not always preferred; it wins only when the conversion sequences and overload rules make it the better candidate. Template API design is therefore overload-set design. Adding one overload or conversion can change existing calls.
 
-# 3. Class, Alias, Variable, and Value Templates
+## 3. Class, Alias, Variable, and Value Templates
 
-## Class Templates
+### Class Templates
 
 A class template describes a family of types:
 
@@ -248,7 +249,7 @@ template <typename T>
 Holder<T>::Holder(T value) : value_(std::move(value)) {}
 {% endhighlight %}
 
-## Class Template Argument Deduction
+### Class Template Argument Deduction
 
 Since C++17, constructor arguments can sometimes determine class template arguments:
 
@@ -282,7 +283,7 @@ NamedValue item("region", "eu-west");  // NamedValue<std::string>
 
 Deduction guides affect construction syntax, not conversions between already formed class specializations. Keep them unsurprising; an opaque deduction guide makes the declared type difficult to infer during review.
 
-## Non-Type Template Parameters
+### Non-Type Template Parameters
 
 Templates can take compile-time values as arguments:
 
@@ -309,7 +310,7 @@ FixedBuffer<int, 1024> large;
 
 Use a runtime constructor argument when callers need one stable type with a runtime-selected value. Use a non-type template parameter when the value must influence type behavior, layout, validation, or compile-time computation.
 
-## Alias Templates
+### Alias Templates
 
 An alias template gives a readable name to a family of types:
 
@@ -336,7 +337,7 @@ using RemoveCvRef = std::remove_cv_t<std::remove_reference_t<T>>;
 
 C++20 provides this particular transformation as `std::remove_cvref_t<T>`.
 
-## Variable Templates
+### Variable Templates
 
 A variable template describes a family of variables:
 
@@ -349,9 +350,9 @@ static_assert(is_byte_sized<char>);
 
 The standard library's `_v` traits, such as `std::is_integral_v<T>`, use this style. `inline` permits one logical variable definition to appear through a header in multiple translation units.
 
-# 4. Instantiation and the Compilation Model
+## 4. Instantiation and the Compilation Model
 
-## A Template Is Checked in Stages
+### A Template Is Checked in Stages
 
 Compilers can diagnose syntax and non-dependent errors when a template is defined. Expressions that depend on a template parameter may not be valid or invalid until a specialization is formed.
 
@@ -376,7 +377,7 @@ auto valid = area(Rectangle{});  // forms a valid specialization
 
 This delayed checking is why unconstrained template errors can surface inside an implementation rather than at the call boundary.
 
-## Definitions Usually Live in Headers
+### Definitions Usually Live in Headers
 
 A compiler normally needs the template definition and template arguments together to instantiate a specialization. A declaration in a header and an unconstrained definition hidden in a `.cpp` file usually fail at link time for caller-selected types.
 
@@ -399,7 +400,7 @@ Common solutions are:
 
 This is a build architecture decision. Header-defined templates improve openness and inlining opportunities but increase dependency exposure and repeated front-end work.
 
-## Explicit Instantiation
+### Explicit Instantiation
 
 If a library supports a known set of types, it can centralize instantiation.
 
@@ -441,13 +442,13 @@ The `extern template` declarations tell other translation units not to implicitl
 
 The tradeoff is deliberate closure: a caller cannot use `Counter<long>` unless its definition is visible or the library provides that specialization. Explicit instantiation is useful for build performance and ABI control when the supported type set is stable.
 
-## The One Definition Rule
+### The One Definition Rule
 
 Templates do not bypass the one definition rule. Header definitions must be equivalent across translation units. Conditional compilation, configuration macros, or inconsistent generated headers can make the same specialization mean different things in different translation units. Such violations are often difficult to diagnose.
 
 Keep semantic configuration out of template definitions where possible. If behavior must differ by configuration, make that difference an explicit policy, value, or build boundary.
 
-## Dependent Names: `typename` and `template`
+### Dependent Names: `typename` and `template`
 
 When a qualified name depends on a template parameter, the compiler may need help parsing it.
 
@@ -473,9 +474,9 @@ auto make_int(Factory& factory) {
 
 These keywords do not change behavior. They make the intended parse explicit before the dependent type is known.
 
-# 5. Specialization and Compile-Time Selection
+## 5. Specialization and Compile-Time Selection
 
-## Prefer One General Definition
+### Prefer One General Definition
 
 A primary template describes the general case:
 
@@ -499,7 +500,7 @@ Specialization is powerful because it can replace an implementation completely. 
 
 Prefer ordinary implementation techniques, overloads, or constrained branches when the behavior is still conceptually one algorithm. Specialize when a family genuinely has a structurally distinct case.
 
-## Partial Specialization
+### Partial Specialization
 
 Class and variable templates can be partially specialized for a pattern of arguments:
 
@@ -534,7 +535,7 @@ void inspect(T*) {
 }
 {% endhighlight %}
 
-## `if constexpr`
+### `if constexpr`
 
 Since C++17, `if constexpr` can select a branch during instantiation:
 
@@ -556,7 +557,7 @@ For `format<bool>`, the non-selected branch is discarded for that specialization
 
 Use `if constexpr` when one operation has a small number of compile-time implementation paths. Use overloads or separate types when the paths represent different public operations or substantially different algorithms.
 
-## Traits as Compile-Time Data
+### Traits as Compile-Time Data
 
 A type trait maps types to a value or another type. The standard library represents Boolean results with types derived from `std::integral_constant`:
 
@@ -581,9 +582,9 @@ The common standard-library naming convention is:
 
 Do not create a custom trait when a standard concept or type trait already captures the rule. Shared vocabulary improves interoperability and reduces subtle differences in meaning.
 
-# 6. Variadic Templates
+## 6. Variadic Templates
 
-## Parameter Packs
+### Parameter Packs
 
 A variadic template accepts zero or more template arguments:
 
@@ -612,7 +613,7 @@ print_all("status=", 200, ", latency=", 12.5);
 
 The parenthesized expression is a **fold expression**, introduced in C++17. It applies an operator across a pack.
 
-## Fold Direction and Identity
+### Fold Direction and Identity
 
 For a pack `values`, these are different shapes:
 
@@ -638,7 +639,7 @@ static_assert(sum(1, 2, 3) == 6);
 
 Choose the identity deliberately. `0` may force an unwanted result type for domain-specific numbers, so a production API may require at least one value or accept an explicit initial value.
 
-## Perfect Forwarding
+### Perfect Forwarding
 
 Generic factories often need to preserve whether each argument is an lvalue or rvalue:
 
@@ -666,9 +667,9 @@ Use forwarding references only when the function genuinely forwards arguments. T
 
 For the value-category rules behind forwarding, see [C++ Value Categories: lvalues, rvalues, and std::move]({% post_url cpp-reference/2026-08-02-cpp-value-categories %}).
 
-# 7. From SFINAE to Concepts
+## 7. From SFINAE to Concepts
 
-## The Interface Problem
+### The Interface Problem
 
 This template appears to accept every `T`, but its body has a hidden requirement:
 
@@ -683,7 +684,7 @@ The actual interface is: `T` must support `left + right`, and that result must b
 
 Large generic libraries need requirements to be visible at the declaration. This improves overload selection, documentation, and diagnostics.
 
-## SFINAE: Historical Foundation
+### SFINAE: Historical Foundation
 
 SFINAE means **substitution failure is not an error**. While substituting deduced arguments into certain parts of a function template declaration, an invalid result can remove that candidate from the overload set instead of rejecting the entire program.
 
@@ -703,7 +704,7 @@ This remains relevant when maintaining C++11 through C++17 code. It is not the c
 
 SFINAE is also narrower than the slogan sometimes suggests. An arbitrary error in an instantiated function body is still an error. Only failures in the relevant substitution context remove a candidate.
 
-## Define a Concept
+### Define a Concept
 
 A concept is a named compile-time predicate over template arguments:
 
@@ -739,7 +740,7 @@ T third(T value) requires Addable<T>;
 
 Use one consistent house style. The long forms are useful when constraints involve several parameters or read better after the function declarator.
 
-## Four Kinds of Requirement
+### Four Kinds of Requirement
 
 A `requires` expression can state several kinds of requirements:
 
@@ -762,7 +763,7 @@ The distinction is less important than the interface it produces. A concept shou
 
 For example, `SortableRange` communicates intent better than `HasBeginAndEndAndLessThanAndSwap`. Good concepts form domain vocabulary.
 
-## Constraint-Based Overloads
+### Constraint-Based Overloads
 
 Constraints can order overloads from general to more specific:
 
@@ -795,7 +796,7 @@ concept SignedInteger = Integer<T> && std::signed_integral<T>;
 
 Two constraint expressions that happen to be logically equivalent are not necessarily interchangeable for overload ordering. Reuse named concepts instead of spelling similar Boolean expressions repeatedly.
 
-## Constrain the Contract, Test the Implementation
+### Constrain the Contract, Test the Implementation
 
 An under-constrained template fails inside its body. An over-constrained template rejects useful types that the implementation could support.
 
@@ -809,9 +810,9 @@ The concept should express the minimum semantic contract promised by the API. Te
 
 Concepts validate syntax and stated properties. They cannot prove semantic laws such as associativity, strict weak ordering, or thread safety. Those laws belong in documentation, naming, and tests.
 
-# 8. Compile-Time Programming
+## 8. Compile-Time Programming
 
-## Prefer `constexpr` for Values
+### Prefer `constexpr` for Values
 
 Classic template metaprogramming computed values through recursive types:
 
@@ -848,7 +849,7 @@ A `constexpr` function may run during compilation when used in a constant-expres
 
 Use template metaprogramming when the result is a type, when the set of declarations changes, or when template selection itself is the mechanism. Use `constexpr` for ordinary value algorithms.
 
-## `consteval` and `constinit`
+### `consteval` and `constinit`
 
 A `consteval` function is an immediate function: every potentially evaluated call must produce a compile-time constant.
 
@@ -867,7 +868,7 @@ Use `consteval` when runtime evaluation would be meaningless or unsafe, such as 
 
 `constinit` solves a different problem. It requires static or thread-local initialization to be static, but it does not make the variable immutable.
 
-## Type-Level Computation
+### Type-Level Computation
 
 Some computations must produce types. A simple conditional type illustrates the pattern:
 
@@ -884,7 +885,7 @@ CounterType<true> global_count = 0;  // long long
 
 Real libraries compose traits to normalize types, inspect callability, choose representations, and adapt interfaces. Keep transformations named and shallow. Long anonymous chains of traits turn compiler output into the only available documentation.
 
-## Compile-Time Work Is Not Free
+### Compile-Time Work Is Not Free
 
 Moving work from runtime to compile time changes who pays; it does not eliminate cost. Template-heavy code can increase:
 
@@ -897,9 +898,9 @@ Moving work from runtime to compile time changes who pays; it does not eliminate
 
 Use compile-time work when it improves correctness, interface quality, or measured runtime behavior. Avoid it when a small runtime table or ordinary function is simpler and sufficiently fast.
 
-# 9. Reusable Template Design Patterns
+## 9. Reusable Template Design Patterns
 
-## Policy-Based Design
+### Policy-Based Design
 
 A policy parameter makes one dimension of behavior explicit:
 
@@ -930,7 +931,7 @@ The compiler can inline the policy call, and a quiet specialization carries no r
 
 Use a template policy when the choice is known at compile time, the policy affects representation or optimization, and the number of combinations is controlled. Use runtime polymorphism or a callable value when behavior changes at runtime or when stable ABI and build isolation matter more.
 
-## CRTP and Static Polymorphism
+### CRTP and Static Polymorphism
 
 The curiously recurring template pattern passes a derived type to a base template:
 
@@ -955,7 +956,7 @@ CRTP can provide static interfaces, mixin behavior, and compile-time customizati
 
 Modern concepts can express many static interface requirements without inheritance. Use CRTP when shared implementation or derived-type access is genuinely required, not merely to imitate an object-oriented hierarchy.
 
-## Tag Dispatch
+### Tag Dispatch
 
 Before `if constexpr`, libraries often selected implementations by passing a tag type:
 
@@ -981,7 +982,7 @@ The public function can obtain `iterator_category` and pass an instance of that 
 
 Tag dispatch remains useful when working with existing type taxonomies or when overload separation is clearer. For local two-way selection, a concept and `if constexpr` are usually easier to read.
 
-## Customization Boundaries
+### Customization Boundaries
 
 A library sometimes needs user-defined behavior for external types. Possible mechanisms include:
 
@@ -995,9 +996,9 @@ Prefer an explicit, narrow customization boundary. Unqualified-call protocols an
 
 Never invite users to specialize arbitrary implementation templates. State exactly which template may be specialized, for which user-defined types, and which members and semantic laws the specialization must provide.
 
-# 10. Lookup, Overloads, and Subtle Failure Modes
+## 10. Lookup, Overloads, and Subtle Failure Modes
 
-## Two-Phase Lookup
+### Two-Phase Lookup
 
 Names in templates are broadly divided into non-dependent and dependent names. Non-dependent names are looked up around the template definition. Dependent names may be resolved later, using information available when the specialization is instantiated.
 
@@ -1013,7 +1014,7 @@ void process(const T& value) {
 
 Code that relies on accidental include order or permissive compiler behavior may fail when moved between toolchains. Qualify non-customizable calls. For intentional argument-dependent lookup, make the protocol explicit and test it on all supported compilers.
 
-## Hidden Friends
+### Hidden Friends
 
 A friend function defined inside a class template creates a non-template function for each specialization and is normally found through argument-dependent lookup:
 
@@ -1035,7 +1036,7 @@ class Point {
 
 This keeps the operator associated with `Point<T>` and gives it access to private state. It also means ordinary qualified lookup behaves differently from lookup through an expression. Hidden friends are useful, but the lookup model should be intentional.
 
-## Accidental Catch-All Overloads
+### Accidental Catch-All Overloads
 
 A forwarding-reference constructor or function can accept more than expected:
 
@@ -1068,13 +1069,13 @@ class Label {
 
 Broad templates should earn their breadth through a clear contract.
 
-## Specialization Is Not Overloading
+### Specialization Is Not Overloading
 
 Function template specializations do not participate in overload resolution as independent candidates. First the compiler selects a primary function template or non-template overload; then it uses the applicable specialization of the selected template.
 
 This can make explicit function specializations surprising when overloads are added later. Prefer a normal overload for function behavior. Reserve explicit specialization for cases where its selection model is understood and required.
 
-## Lifetime Is Still a Runtime Concern
+### Lifetime Is Still a Runtime Concern
 
 Templates can preserve types perfectly and still produce dangling references:
 
@@ -1092,9 +1093,9 @@ const auto& first(const Container& values) {
 
 Generic code amplifies an interface across many types; it does not make an unsafe ownership model safe. Encode borrowing and ownership clearly, use range borrowing rules where appropriate, and test calls involving temporaries.
 
-# 11. Performance, Code Size, and ABI
+## 11. Performance, Code Size, and ABI
 
-## Zero-Overhead Is an Opportunity, Not a Guarantee
+### Zero-Overhead Is an Opportunity, Not a Guarantee
 
 Templates expose concrete types to the optimizer. That can enable inlining, constant propagation, devirtualization, vectorization, and removal of unused branches. It does not guarantee faster code.
 
@@ -1108,7 +1109,7 @@ Measure the generated behavior that matters:
 - compiler time and peak memory,
 - link time and debug experience.
 
-## Code Bloat
+### Code Bloat
 
 Every distinct specialization is a potential copy of code:
 
@@ -1135,7 +1136,7 @@ typed validation and adaptation -> stable erased representation -> shared implem
 
 This retains a type-safe caller interface while limiting instantiation of the expensive body.
 
-## Build-Time Boundaries
+### Build-Time Boundaries
 
 Public template definitions expose their includes and implementation structure to every consumer. A small edit can rebuild a large dependency graph.
 
@@ -1150,7 +1151,7 @@ At library scale:
 
 Do not reduce compile time by making the interface cryptic. A clear concept and a focused header are better than a maze of macro-generated declarations.
 
-## ABI and Distribution
+### ABI and Distribution
 
 Templates are commonly instantiated in the consumer's build. This changes library evolution:
 
@@ -1162,7 +1163,7 @@ Templates are commonly instantiated in the consumer's build. This changes librar
 
 If a component needs a stable binary interface across independently deployed teams, plugins, or toolchains, place a non-template boundary around it. Templates can remain on one side as adapters, but the boundary should use stable concrete types, an abstract interface, a C API, or another deliberately versioned representation.
 
-## Runtime Polymorphism, Variants, and Templates
+### Runtime Polymorphism, Variants, and Templates
 
 These mechanisms solve different problems:
 
@@ -1175,9 +1176,9 @@ These mechanisms solve different problems:
 
 Choose from the variability model. If new types must arrive without recompiling the host, a template-only abstraction cannot provide that runtime openness.
 
-# 12. Designing Templates for Large Codebases
+## 12. Designing Templates for Large Codebases
 
-## Begin With the Semantic Contract
+### Begin With the Semantic Contract
 
 Before choosing syntax, write down:
 
@@ -1191,7 +1192,7 @@ Before choosing syntax, write down:
 
 The template parameter list should follow from those answers.
 
-## Keep the Public Surface Smaller Than the Machinery
+### Keep the Public Surface Smaller Than the Machinery
 
 A mature template implementation may need traits, helper types, detection logic, and compiler workarounds. Most of that should remain private.
 
@@ -1212,7 +1213,7 @@ Hide:
 
 Users should reason about capabilities such as `Sequence` or `Serializable`, not internal expressions such as `has_begin_end_v<T>`.
 
-## Use Concepts as Architecture Vocabulary
+### Use Concepts as Architecture Vocabulary
 
 A concept becomes a dependency shared by algorithms and types. Treat it as an interface, not a convenient Boolean.
 
@@ -1226,7 +1227,7 @@ A strong concept has:
 
 Avoid concepts that simply mirror one concrete class. If every requirement mentions members unique to `DatabaseClient`, accepting a template parameter may provide no meaningful generality.
 
-## Control the Specialization Matrix
+### Control the Specialization Matrix
 
 Template dimensions multiply. A component with four value types, three storage policies, two error policies, and two threading modes has up to 48 combinations before callers add their own types.
 
@@ -1241,7 +1242,7 @@ Ask which combinations are meaningful and supported. Then reduce the matrix:
 
 Compile-time configurability is an API commitment. Every accepted combination becomes a potential behavior, build, and support surface.
 
-## Design Diagnostics
+### Design Diagnostics
 
 Invalid use is part of the user experience of a generic library.
 
@@ -1270,7 +1271,7 @@ class RingBuffer {
 
 Do not place a `static_assert` in a candidate when normal constraint failure should allow another overload to win.
 
-## Test at Three Levels
+### Test at Three Levels
 
 Template libraries need more than runtime unit tests.
 
@@ -1282,7 +1283,7 @@ Template libraries need more than runtime unit tests.
 
 Also build with every supported compiler. Lookup, diagnostics, compile-time resource use, and implementation limits vary even when runtime behavior agrees.
 
-## Review Checklist
+### Review Checklist
 
 For a production template, review these questions:
 
@@ -1301,37 +1302,37 @@ For a production template, review these questions:
 - Is compile time measured in high-fanout consumers?
 - Would a runtime strategy, `variant`, or type-erased interface be simpler?
 
-# 13. Common Mistakes
+## 13. Common Mistakes
 
-## Making Everything a Template
+### Making Everything a Template
 
 If a function works only for `UserId`, naming its parameter `T` does not make the design generic. It removes information from the interface and delays errors. Start concrete; generalize when multiple types share a stable semantic contract.
 
-## Treating Duck Typing as a Complete Contract
+### Treating Duck Typing as a Complete Contract
 
 An expression being valid does not establish its meaning. A type can provide `<` without defining a strict weak ordering. Concepts describe checkable structure; documentation and tests carry semantic laws.
 
-## Exposing Implementation Traits
+### Exposing Implementation Traits
 
 A public API constrained by `detail::has_member_save_v<T>` couples callers to one detection technique. Expose `Persistable<T>` and keep detection private.
 
-## Using Specialization as a Patch Panel
+### Using Specialization as a Patch Panel
 
 Many isolated specializations often indicate that the primary abstraction is wrong. Revisit whether behavior belongs in overloads, a policy object, a concept-refined algorithm, or the type itself.
 
-## Ignoring Mixed-Type Operations
+### Ignoring Mixed-Type Operations
 
 `Matrix<int> + Matrix<double>` forces decisions about result type, conversions, precision, and allocation. Either support mixed types deliberately or reject them clearly. Do not let incidental deduction rules define the domain semantics.
 
-## Assuming Header-Only Means Free
+### Assuming Header-Only Means Free
 
 Header-only distribution is convenient, but consumers pay parsing, instantiation, optimization, and diagnostic costs. Treat high-fanout headers as performance-critical build infrastructure.
 
-## Optimizing for Cleverness
+### Optimizing for Cleverness
 
 A shorter metaprogram is not necessarily a better one. Prefer named intermediate concepts and aliases, shallow instantiation, direct `constexpr` algorithms, and ordinary control flow where possible. The reader debugging a production build is part of the audience.
 
-# 14. A Practical Progression
+## 14. A Practical Progression
 
 Template programming is easier to learn in layers:
 
@@ -1354,13 +1355,13 @@ template definition + arguments -> concrete specialization
 
 Large-codebase design adds the surrounding questions: how many specializations exist, who instantiates them, what contract selects them, what boundary contains them, how users diagnose failures, and whether compile-time variability is the correct system design.
 
-# 15. Conclusion
+## 15. Conclusion
 
 C++ templates are a mechanism for producing type-safe families of declarations from compile-time arguments. Function and class templates remove duplication. Deduction makes them usable. Concepts turn hidden requirements into interfaces. Traits, `if constexpr`, packs, and `constexpr` provide controlled compile-time adaptation.
 
 The advanced skill is not writing the most expressive metaprogram. It is choosing where static variation is valuable and containing its costs. A well-designed template presents a small semantic contract, generates a controlled set of useful specializations, produces understandable failures, and stops at boundaries where runtime polymorphism or a stable binary interface is the better tool.
 
-## Further Reading
+### Further Reading
 
 - [C++ draft: Templates](https://eel.is/c++draft/temp)
 - [C++ draft: Template constraints](https://eel.is/c++draft/temp.constr)
@@ -1368,7 +1369,7 @@ The advanced skill is not writing the most expressive metaprogram. It is choosin
 - [C++ Core Guidelines: Templates and generic programming](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-templates)
 - [WG21 P0898R3: Constraints and concepts](https://wg21.link/P0898R3)
 
-## Related Guides
+### Related Guides
 
 - [C++ Value Categories: lvalues, rvalues, and std::move]({% post_url cpp-reference/2026-08-02-cpp-value-categories %})
 - [C++ Value Semantics: Rule of Zero, Copy, and Move]({% post_url cpp-reference/2020-05-29-move %})

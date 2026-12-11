@@ -5,6 +5,7 @@ title: "Geohashing: Scalable Geospatial Indexing for Distributed Systems"
 date: 2026-01-04 00:00:00-0400
 description: "A deep technical dive into Geohashing and its role in large-scale location-based systems."
 categories: ['Distributed Systems Components']
+topic: "Networking & Delivery"
 ---
 
 ## Overview

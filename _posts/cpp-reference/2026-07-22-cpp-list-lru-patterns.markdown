@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, stl, containers, list, lru, linked-list]
+topic: "Containers & Iterators"
 ---
 
 ## Overview

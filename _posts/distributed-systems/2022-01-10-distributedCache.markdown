@@ -5,6 +5,7 @@ title: Distributed Cache
 date: 2022-01-10 00:00:00-0000
 description: Caching in a distributed environment
 categories: ['Distributed Systems Components']
+topic: "Caching & Messaging"
 ---
 
 Placing a cache between the web server and database decreases the latency. In systems like Facebook, Twitter the requests per second (RPS) may be as high as 500 million/sec. This type of environment requires high availability, high performance, low latency cache.

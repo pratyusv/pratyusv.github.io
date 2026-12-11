@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, operating-systems, processes, threads, linux]
+topic: "Threads & Concurrency"
 ---
 
 A **process** is a running instance of a program. It has a virtual address space and resources such as open files and network connections. Separate processes normally have separate address spaces.

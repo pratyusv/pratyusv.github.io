@@ -6,9 +6,10 @@ date: 2026-08-17 06:00:00+0100
 description: "A connected order-ID story explaining sequences, UUIDs, Snowflake layouts, replicated generator services, worker-allocation consensus, clock rollback, ordering, and failure safety."
 tags: [distributed-ids, snowflake, uuid, ulid, sequences, clocks, databases, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Coordination & Partitioning"
 ---
 
-# 1. Two Orders Receive the Same ID
+## 1. Two Orders Receive the Same ID
 
 At 09:00, checkout instance `W17` creates order ID `725001937144832`. During a
 deployment, a cloned virtual machine starts with the same configured worker ID
@@ -41,7 +42,7 @@ This article follows one order ID through increasingly distributed designs:
 
 ---
 
-# 2. “Unique” Is Only the First Requirement
+## 2. “Unique” Is Only the First Requirement
 
 An identifier scheme may need several independent properties.
 
@@ -68,7 +69,7 @@ Start with the contract, not the fashionable format.
 
 ---
 
-# 3. Identifier, Idempotency Key, and Business Number
+## 3. Identifier, Idempotency Key, and Business Number
 
 These values are often confused:
 
@@ -97,7 +98,7 @@ One value can serve several roles only if their contracts truly align.
 
 ---
 
-# 4. A Database Sequence Is the Simplest Strong Authority
+## 4. A Database Sequence Is the Simplest Strong Authority
 
 A database sequence atomically returns a distinct number to concurrent callers:
 
@@ -131,7 +132,7 @@ constraint, not merely remove a short SQL call.
 
 ---
 
-# 5. Sequence Order Is Not Commit Order
+## 5. Sequence Order Is Not Commit Order
 
 Two transactions can obtain IDs in this order:
 
@@ -161,7 +162,7 @@ a defined isolation rule, or a separate event sequence at the commit boundary.
 
 ---
 
-# 6. Range Allocation Amortizes Coordination
+## 6. Range Allocation Amortizes Coordination
 
 Instead of requesting every ID, a node reserves a range:
 
@@ -196,7 +197,7 @@ RETURNING next_value - 10000 AS range_start,
 
 ---
 
-# 7. Ranges Trade Coordination for Waste and Ordering
+## 7. Ranges Trade Coordination for Waste and Ordering
 
 If `W1` crashes after using only 27 values, the rest of its range must normally
 remain unused. Reissuing the tail risks colliding with IDs that `W1` generated
@@ -220,7 +221,7 @@ and allocated ranges should not be reused.
 
 ---
 
-# 8. UUIDv4 Removes the Coordinator
+## 8. UUIDv4 Removes the Coordinator
 
 UUID version 4 is 128 bits. After version and variant fields, 122 bits are
 random:
@@ -249,7 +250,7 @@ access if the application fails to check permissions.
 
 ---
 
-# 9. Collision Probability Uses the Birthday Bound
+## 9. Collision Probability Uses the Birthday Bound
 
 For `n` uniformly random values from a space of size `N`, when collisions are
 still unlikely:
@@ -277,7 +278,7 @@ corruption.
 
 ---
 
-# 10. UUIDv7 Adds Time Ordering to the UUID Format
+## 10. UUIDv7 Adds Time Ordering to the UUID Format
 
 RFC 9562 defines UUID version 7 with a 48-bit Unix timestamp in milliseconds in
 the most significant bits. The remaining variable fields contain 74 bits that
@@ -306,7 +307,7 @@ Use a well-reviewed RFC 9562 implementation rather than inventing bit handling.
 
 ---
 
-# 11. ULID Is a 128-Bit Time-Prefixed Alternative
+## 11. ULID Is a 128-Bit Time-Prefixed Alternative
 
 The canonical ULID format contains:
 
@@ -333,7 +334,7 @@ index entry to text.
 
 ---
 
-# 12. Sortability Is Not One Property
+## 12. Sortability Is Not One Property
 
 At least four ordering claims appear in ID discussions:
 
@@ -356,7 +357,7 @@ ordering is the actual requirement.
 
 ---
 
-# 13. Snowflake Packs Time, Worker, and Sequence into 64 Bits
+## 13. Snowflake Packs Time, Worker, and Sequence into 64 Bits
 
 A classic Snowflake-style signed 64-bit layout is:
 
@@ -391,7 +392,7 @@ Those are operational invariants, not consequences of bitwise shifts.
 
 ---
 
-# 14. The Bit Budget Is a Capacity Contract
+## 14. The Bit Budget Is a Capacity Contract
 
 For `T` timestamp bits at resolution `u`, `W` worker bits, and `S` sequence bits:
 
@@ -423,7 +424,7 @@ semantics.
 
 ---
 
-# 15. One Generator Is a State Machine
+## 15. One Generator Is a State Machine
 
 Each worker stores at least:
 
@@ -479,7 +480,7 @@ the same ID.
 
 ---
 
-# 16. Sequence Exhaustion Must Not Wrap
+## 16. Sequence Exhaustion Must Not Wrap
 
 With 12 sequence bits, a worker has values `0..4095` in one millisecond. The
 4,097th request cannot reuse zero.
@@ -503,7 +504,7 @@ average-rate load test will miss this boundary.
 
 ---
 
-# 17. Worker Identity Is a Distributed Coordination Problem
+## 17. Worker Identity Is a Distributed Coordination Problem
 
 Static configuration is simple until machines are cloned, autoscaled, restored
 from images, or moved between environments. Deriving identity from an IP
@@ -527,7 +528,7 @@ slot 17 while that process can resume recreates the opening collision.
 
 ---
 
-# 18. Worker-ID Reuse Is Harder Than Lock Handoff
+## 18. Worker-ID Reuse Is Harder Than Lock Handoff
 
 Suppose old `W17` pauses, its assignment expires, and a new process receives
 worker ID 17. Both may generate the same timestamp/sequence tuple when the old
@@ -552,7 +553,7 @@ a long process pause. The deployment and consumer protocol must close the gap.
 
 ---
 
-# 19. Clock Rollback Is a Safety Event
+## 19. Clock Rollback Is a Safety Event
 
 Wall clocks can move backward because of synchronization corrections, operator
 error, virtualization, restored snapshots, hardware issues, or incorrect time
@@ -584,7 +585,7 @@ probabilistic.
 
 ---
 
-# 20. Multiple Regions Do Not Share One Clock
+## 20. Multiple Regions Do Not Share One Clock
 
 Assume `eu-west` is 4 ms ahead of `us-east`:
 
@@ -607,7 +608,7 @@ vectors, logical clocks, HLCs, or an ordered log depending on the requirement.
 
 ---
 
-# 21. ID Shape Changes Database Behavior
+## 21. ID Shape Changes Database Behavior
 
 In a B-tree, random UUIDv4 inserts land across the key range. Time-prefixed IDs
 mostly target recent pages.
@@ -632,7 +633,7 @@ Text representation increases primary and secondary index size.
 
 ---
 
-# 22. IDs Can Leak Time, Volume, and Topology
+## 22. IDs Can Leak Time, Volume, and Topology
 
 A sequential ID reveals approximate object count and enables enumeration.
 Snowflake IDs normally reveal creation time, worker bits, and per-millisecond
@@ -657,7 +658,7 @@ authorization.
 
 ---
 
-# 23. A 64-Bit Integer Does Not Fit Every Client Runtime
+## 23. A 64-Bit Integer Does Not Fit Every Client Runtime
 
 JavaScript's ordinary `Number` represents integers exactly only through
 `2^53 - 1`. Modern Snowflake values exceed that range.
@@ -687,7 +688,7 @@ An ID format is an end-to-end protocol, not only a server-side integer.
 
 ---
 
-# 24. A Generator Service Centralizes Operational Complexity
+## 24. A Generator Service Centralizes Operational Complexity
 
 Instead of embedding clock and worker logic in every application process,
 deploy a small generator tier. Each generator owns a stable worker identity and
@@ -717,7 +718,7 @@ uncertain batch.
 
 ---
 
-# 25. The Generator Tier Must Not Recreate a Singleton
+## 25. The Generator Tier Must Not Recreate a Singleton
 
 A generator service should be a fleet, not one process behind a new network
 address. Clients call any healthy replica through discovery or a load balancer.
@@ -758,7 +759,7 @@ An isolated old allocator must not allocate. Its term fences stale grants. An
 isolated generator may continue only while its assignment contract permits and
 its clock/high-water checks remain safe; once it cannot prove that, it stops.
 
-## 25.1 Separate the Failure Domains
+### 25.1 Separate the Failure Domains
 
 The complete service has different failure consequences:
 
@@ -788,7 +789,7 @@ machine to remain alive.
 
 ---
 
-# 26. Failure Matrix
+## 26. Failure Matrix
 
 ![ID-generation failures and the mechanisms that contain them](/assets/img/distributed-id-generation/failure-matrix.svg)
 
@@ -811,7 +812,7 @@ machine to remain alive.
 
 ---
 
-# 27. Operations and Observability
+## 27. Operations and Observability
 
 Track:
 
@@ -839,7 +840,7 @@ steady-state throughput.
 
 ---
 
-# 28. Test the Boundaries, Not Only a Million Happy IDs
+## 28. Test the Boundaries, Not Only a Million Happy IDs
 
 Property tests should assert uniqueness and field ranges across concurrent
 generators. A controllable clock and worker registry make the important cases
@@ -871,7 +872,7 @@ Keep a database unique constraint even after stress tests pass.
 
 ---
 
-# 29. Migrating an ID Format
+## 29. Migrating an ID Format
 
 Changing primary identifiers touches databases, caches, URLs, messages,
 analytics, and external clients.
@@ -896,7 +897,7 @@ do not contain a version field.
 
 ---
 
-# 30. The Complete Order-ID Journey
+## 30. The Complete Order-ID Journey
 
 Suppose the final design chooses UUIDv7 for external order identity and a
 database log position for strict event order:
@@ -924,7 +925,7 @@ and string serialization for JavaScript clients.
 
 ---
 
-# 31. Selection Guide
+## 31. Selection Guide
 
 | Requirement | Useful starting point |
 |---|---|
@@ -957,7 +958,7 @@ For any design, ask:
 
 ---
 
-# 32. Final Mental Model
+## 32. Final Mental Model
 
 The mechanisms now separate cleanly:
 
@@ -979,7 +980,7 @@ meaning consumers assign to the resulting value.
 
 ---
 
-# References
+## References
 
 - [RFC 9562: Universally Unique IDentifiers](https://www.rfc-editor.org/rfc/rfc9562.html)
 - [Canonical ULID specification](https://github.com/ulid/spec)

@@ -6,9 +6,10 @@ date: 2026-01-02 00:00:00-0000
 description: "A precise, example-driven explanation of CAP: linearizability, availability, partitions, quorum behavior, operation scope, recovery, and the limits of CP/AP labels."
 tags: [cap-theorem, consistency, availability, network-partitions, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Replication & Consensus"
 ---
 
-# 1. One Seat, Two Regions
+## 1. One Seat, Two Regions
 
 Atlas Tickets sells the final seat for concert `C7`. Its inventory record is
 replicated in London and Dublin:
@@ -39,7 +40,7 @@ network partition prevents required communication**.
 
 ---
 
-# 2. Begin With One Copy
+## 2. Begin With One Copy
 
 One database copy has one obvious authority:
 
@@ -68,13 +69,13 @@ the guarantees possible in them.
 
 ---
 
-# 3. The Three Terms Need Precise Meanings
+## 3. The Three Terms Need Precise Meanings
 
 The letters are easy to memorize and easy to misdefine.
 
 ![Consistency, availability, and partition describe distinct parts of the contract](/assets/img/cap-theorem/definitions.svg)
 
-## Consistency Means One-Copy Behavior
+### Consistency Means One-Copy Behavior
 
 In CAP, consistency is normally **linearizability**, not merely "replicas
 eventually match" and not the `C` in database ACID.
@@ -94,7 +95,7 @@ explainable by one order that respects real-time completion.
 
 ![A later read must observe a write that already completed](/assets/img/cap-theorem/linearizability.svg)
 
-## Availability Means Every Non-Failing Recipient Responds
+### Availability Means Every Non-Failing Recipient Responds
 
 CAP availability is stronger than a monthly uptime percentage. Every request
 received by a non-failing node must eventually receive a response. The node
@@ -105,7 +106,7 @@ sacrifice CAP availability for one key during a partition. Conversely, a node
 that responds quickly with stale data may satisfy availability while violating
 linearizability.
 
-## A Partition Is Lost or Unbounded Communication
+### A Partition Is Lost or Unbounded Communication
 
 A network partition means some messages between nodes are lost or delayed long
 enough that the algorithm cannot rely on their arrival. Both nodes may be alive
@@ -119,7 +120,7 @@ consistency and availability during that condition.
 
 ---
 
-# 4. The Indistinguishable Timeline Creates the Impossibility
+## 4. The Indistinguishable Timeline Creates the Impossibility
 
 London receives `reserve(A1)` but cannot contact Dublin. From London's point of
 view, several worlds look identical:
@@ -148,7 +149,7 @@ every request.
 
 ---
 
-# 5. Consistency During the Partition: Reject or Wait
+## 5. Consistency During the Partition: Reject or Wait
 
 Suppose Atlas chooses the seat invariant over regional write availability.
 Only the side containing a valid quorum or leader may complete reservations.
@@ -174,7 +175,7 @@ quorum.
 
 ---
 
-# 6. Availability During the Partition: Accept Divergence
+## 6. Availability During the Partition: Accept Divergence
 
 Suppose Atlas instead requires both regions to accept requests. London and
 Dublin each decrement their local copy and respond successfully.
@@ -205,7 +206,7 @@ chosen per invariant, not by copying one label across an entire company.
 
 ---
 
-# 7. Why “Pick Two of Three” Is Misleading
+## 7. Why “Pick Two of Three” Is Misleading
 
 The familiar triangle suggests three symmetric products:
 
@@ -234,7 +235,7 @@ not make partitions impossible; it only makes the exceptional branch rarer.
 
 ---
 
-# 8. Normal Operation Still Has Latency Tradeoffs
+## 8. Normal Operation Still Has Latency Tradeoffs
 
 CAP describes the partitioned case. Most requests occur while communication is
 working, where systems still choose among latency, consistency, durability, and
@@ -261,7 +262,7 @@ being compressed into `CP` or `AP`.
 
 ---
 
-# 9. Quorums Help Only Under Their Assumptions
+## 9. Quorums Help Only Under Their Assumptions
 
 For `N = 3` replicas, a majority quorum requires two responses. If a partition
 separates one replica from two, the pair can continue and the singleton cannot
@@ -285,7 +286,7 @@ joint or otherwise overlapping configuration rules so authority does not split.
 
 ---
 
-# 10. Scope the Guarantee to Data and Operations
+## 10. Scope the Guarantee to Data and Operations
 
 Real services rarely expose one consistency mode for every operation.
 
@@ -308,7 +309,7 @@ for which operations, keys, sessions, and failure conditions.
 
 ---
 
-# 11. Client Timeouts Create Unknown Outcomes
+## 11. Client Timeouts Create Unknown Outcomes
 
 Suppose London commits `A1 -> B1`, but the success reply is lost. The client
 sees a timeout:
@@ -328,7 +329,7 @@ can discover a previously completed outcome.
 
 ---
 
-# 12. Recovery Is Part of the Availability Choice
+## 12. Recovery Is Part of the Availability Choice
 
 When the link heals, replicas exchange state. A consistency-preserving system
 brings the stale side up to date before restoring authority. An
@@ -348,7 +349,7 @@ completion condition.
 
 ---
 
-# 13. A Practical Decision Procedure
+## 13. A Practical Decision Procedure
 
 For each important operation:
 
@@ -370,34 +371,34 @@ APIs and configurations.
 
 ---
 
-# 14. Failure Scenarios to Test
+## 14. Failure Scenarios to Test
 
-## Minority Still Accepts Traffic
+### Minority Still Accepts Traffic
 
 Verify that operations requiring quorum fail clearly rather than queueing
 without bound or silently falling back to unsafe local writes.
 
-## Old Leader Remains Reachable to Clients
+### Old Leader Remains Reachable to Clients
 
 Partition the old leader from its quorum but not from clients. Ensure terms,
 leases, or fencing prevent it from completing protected mutations.
 
-## Partition Heals After Divergent Writes
+### Partition Heals After Divergent Writes
 
 Confirm that merge rules retain both intents where required and that
 compensation is idempotent.
 
-## Client Reply Is Lost After Commit
+### Client Reply Is Lost After Commit
 
 Retry with the same idempotency key and verify that the original result is
 returned rather than performed twice.
 
-## Membership Changes During the Partition
+### Membership Changes During the Partition
 
 Ensure old and new configurations cannot independently authorize conflicting
 writes.
 
-## Clocks Disagree
+### Clocks Disagree
 
 If conflict resolution uses timestamps, move clocks backward and forward. A
 last-write-wins rule can discard a causally later operation when physical time
@@ -405,7 +406,7 @@ is trusted incorrectly.
 
 ---
 
-# 15. Final Mental Model
+## 15. Final Mental Model
 
 CAP is best remembered as a forced branch in one concrete failure state:
 
@@ -431,7 +432,7 @@ reveals which guarantee the system chose.**
 
 ---
 
-# References
+## References
 
 1. [Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services](https://users.ece.cmu.edu/~adrian/731-sp04/readings/GL-cap.pdf)
 2. [Perspectives on the CAP Theorem](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf)

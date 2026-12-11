@@ -6,9 +6,11 @@ date: 2022-01-13 00:00:00-0000
 description: "A connected request journey from static addresses to DNS, quorum-replicated registries, client-side and server-side discovery, leases, readiness, locality, failover, and recovery."
 tags: [service-discovery, dns, registries, load-balancing, health-checks, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Coordination & Partitioning"
+list_title: "Service Discovery"
 ---
 
-# 1. The Address That Stopped Being True
+## 1. The Address That Stopped Being True
 
 Orchard's checkout service calls the payment service at a configured address:
 
@@ -44,7 +46,7 @@ payments.production
 
 ---
 
-# 2. What Service Discovery Is
+## 2. What Service Discovery Is
 
 **Service discovery** maps a logical service identity to a current set of
 network endpoints and enough metadata to choose among them.
@@ -73,7 +75,7 @@ them eligible; a balancer selects one; the network carries the call.
 
 ---
 
-# 3. One Server Does Not Need a Registry
+## 3. One Server Does Not Need a Registry
 
 If payment truly runs on one stable machine, configuration or ordinary DNS may
 be enough:
@@ -97,7 +99,7 @@ match the deployment.
 
 ---
 
-# 4. The Registry Stores Desired Membership
+## 4. The Registry Stores Desired Membership
 
 A service registry maintains records such as:
 
@@ -127,7 +129,7 @@ registry outages.
 
 ---
 
-# 5. The Registry Is Itself a Replicated System
+## 5. The Registry Is Itself a Replicated System
 
 One registry process would turn every deployment and membership change into a
 single point of failure. Production registries therefore expose one logical
@@ -158,7 +160,7 @@ already committed. Discovery clients already tolerate bounded staleness, so
 many systems combine cached reads with version checks rather than requiring a
 linearizable read for every lookup.
 
-## 5.1 Registry Leader Failure
+### 5.1 Registry Leader Failure
 
 Suppose the leader commits version 18 and crashes before delivering every
 watch notification.
@@ -178,7 +180,7 @@ Consensus protects registry state; it does not guarantee delivery of every
 notification. The versioned snapshot and watch-resynchronization protocol close
 that second gap.
 
-## 5.2 A Partition Separates Authority from Cached Availability
+### 5.2 A Partition Separates Authority from Cached Availability
 
 During a registry partition, only the quorum side may commit registrations,
 renew leases, or change policy. The minority side must not create a competing
@@ -203,7 +205,7 @@ availability window.
 
 ---
 
-# 6. Registration Can Be Direct or Delegated
+## 6. Registration Can Be Direct or Delegated
 
 In **self-registration**, the service process creates and renews its own record:
 
@@ -234,7 +236,7 @@ instance name.
 
 ---
 
-# 7. Leases Remove Dead Registrations Eventually
+## 7. Leases Remove Dead Registrations Eventually
 
 If an instance crashes, it cannot send an explicit deregistration. A registry
 can bind membership to a lease:
@@ -264,7 +266,7 @@ cannot resurrect removed membership.
 
 ---
 
-# 8. Liveness, Readiness, and Eligibility Are Different
+## 8. Liveness, Readiness, and Eligibility Are Different
 
 A running process is not automatically safe for new traffic.
 
@@ -291,7 +293,7 @@ behavior elsewhere.
 
 ---
 
-# 9. DNS Is the Simplest Distributed Registry Interface
+## 9. DNS Is the Simplest Distributed Registry Interface
 
 DNS can map a service name to several addresses:
 
@@ -319,7 +321,7 @@ views.
 
 ---
 
-# 10. Client-Side Discovery Routes Directly
+## 10. Client-Side Discovery Routes Directly
 
 With client-side discovery, the checkout client library obtains an endpoint
 snapshot and selects a payment instance:
@@ -349,7 +351,7 @@ incompatible revisions merely because the registry returned them.
 
 ---
 
-# 11. Server-Side Discovery Centralizes Routing
+## 11. Server-Side Discovery Centralizes Routing
 
 With server-side discovery, callers use one stable virtual address. A load
 balancer or proxy consumes registry state and chooses a backend:
@@ -373,7 +375,7 @@ shared control plane.
 
 ---
 
-# 12. Discovery State Is Always Versioned and Eventually Stale
+## 12. Discovery State Is Always Versioned and Eventually Stale
 
 At time `t1`, checkout holds endpoint version 17:
 
@@ -400,7 +402,7 @@ instant. The system must remain safe while versions overlap.
 
 ---
 
-# 13. Watches Reduce Polling but Do Not Eliminate Re-Reads
+## 13. Watches Reduce Polling but Do Not Eliminate Re-Reads
 
 A registry may let clients watch a service key. A notification means relevant
 state changed; the client should fetch or apply the next version.
@@ -422,7 +424,7 @@ registry recovery does not cause every application process to poll at once.
 
 ---
 
-# 14. Selection Must Consider Locality and Capacity
+## 14. Selection Must Consider Locality and Capacity
 
 An endpoint set is not necessarily a set of equal choices. A policy might
 prefer:
@@ -444,7 +446,7 @@ balance always agree.
 
 ---
 
-# 15. Retries Cross the Discovery Boundary
+## 15. Retries Cross the Discovery Boundary
 
 Checkout selects `payments-2`, but the connection fails. It refreshes discovery
 and retries `payments-3`.
@@ -468,7 +470,7 @@ operation semantics.
 
 ---
 
-# 16. Bootstrap and Security Form a Trust Root
+## 16. Bootstrap and Security Form a Trust Root
 
 To discover everything else, a process must first find DNS, a local agent, a
 registry, or a proxy. That bootstrap address is intentionally simpler and more
@@ -488,7 +490,7 @@ state.
 
 ---
 
-# 17. Multi-Region Discovery Is a Failure Policy
+## 17. Multi-Region Discovery Is a Failure Policy
 
 A global service may publish regional endpoint sets. During a London failure,
 callers can move to Dublin only if:
@@ -508,7 +510,7 @@ authoritative?"
 
 ---
 
-# 18. Failure Matrix
+## 18. Failure Matrix
 
 | Failure | Visible risk | Containment |
 |---|---|---|
@@ -527,7 +529,7 @@ authoritative?"
 
 ---
 
-# 19. Operations and Observability
+## 19. Operations and Observability
 
 Measure the complete pipeline:
 
@@ -560,7 +562,7 @@ random backend failure.
 
 ---
 
-# 20. The Complete Checkout Call
+## 20. The Complete Checkout Call
 
 1. `payments-7f9c` starts but is not yet ready.
 2. It loads credentials and dependencies.
@@ -581,7 +583,7 @@ random backend failure.
 
 ---
 
-# 21. Final Mental Model
+## 21. Final Mental Model
 
 Service discovery turns a stable logical identity into a changing, versioned
 set of eligible endpoints:
@@ -611,7 +613,7 @@ The core invariant is not "the registry has a list." It is:
 
 ---
 
-# References
+## References
 
 1. [RFC 1034 — Domain Names: Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034.html)
 2. [RFC 1035 — Domain Names: Implementation and Specification](https://www.rfc-editor.org/rfc/rfc1035.html)

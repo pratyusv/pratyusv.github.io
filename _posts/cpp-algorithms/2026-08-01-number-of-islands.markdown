@@ -5,6 +5,7 @@ title: Number of Islands
 date: 2026-08-01 12:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, dfs, grid, interview]
+topic: "Graphs & Trees"
 ---
 
 ## Problem

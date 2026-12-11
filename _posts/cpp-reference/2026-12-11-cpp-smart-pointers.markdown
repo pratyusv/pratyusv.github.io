@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, smart-pointers, unique-ptr, shared-ptr, weak-ptr, ownership, raii]
+topic: "Ownership & Language"
 ---
 
 A smart pointer is a C++ object that stores a pointer and follows rules about the lifetime of the object it points to. `std::unique_ptr` and `std::shared_ptr` own objects: they arrange cleanup. `std::weak_ptr` observes shared ownership without keeping the object alive.

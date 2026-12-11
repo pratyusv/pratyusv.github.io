@@ -5,6 +5,7 @@ title: Binary Search Patterns
 date: 2026-03-01 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, binary-search]
+topic: "Arrays, Windows & Stacks"
 ---
 
 ## Lower Bound

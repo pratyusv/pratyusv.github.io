@@ -11,6 +11,7 @@ categories: C++
 tags: [cpp, value-semantics, raii, copy-semantics, move-semantics]
 redirect_from:
   - /blog/2020/copy/
+topic: "Ownership & Language"
 ---
 
 Value semantics means an object behaves like an independent value. Copying it produces an equivalent object whose later changes do not unexpectedly affect the original. Moving it may transfer resources, but both objects must remain valid.

@@ -5,6 +5,7 @@ title: Max Points on a Line
 date: 2026-07-21 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, geometry, hashmap, gcd]
+topic: "Geometry & Range Queries"
 ---
 
 ## Problem

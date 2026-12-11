@@ -5,6 +5,7 @@ title: Assign Rental Cars to Time-Window Requests
 date: 2026-08-01 09:00:00-0000
 categories: C++
 tags: [cpp, algorithms, scheduling, priority-queue, intervals, greedy, interview]
+topic: "Caches, Ranking & Scheduling"
 ---
 
 ## Problem

@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, stl, containers, deque, sliding-window]
+topic: "Containers & Iterators"
 ---
 
 ## Overview

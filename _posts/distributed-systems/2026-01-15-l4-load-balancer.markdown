@@ -6,9 +6,11 @@ date: 2026-01-15 00:00:00-0000
 description: "A first-principles guide to load balancing: stable service addresses, L4 flows, L7 requests, backend eligibility, scheduling, retries, overload, draining, and highly available proxy fleets."
 tags: [load-balancing, distributed-systems, networking, tcp, reverse-proxy, system-design]
 categories: ['Distributed Systems Components']
+topic: "Networking & Delivery"
+list_title: "a Load Balancer"
 ---
 
-# 1. Why Load Balancing Exists
+## 1. Why Load Balancing Exists
 
 A service often begins with one application server:
 
@@ -99,7 +101,7 @@ backend failure, but a bad retry or health policy can amplify the same failure.
 
 ---
 
-# 2. One Request at a Load Balancer
+## 2. One Request at a Load Balancer
 
 A load balancer is easiest to understand from one local decision. Assume a
 request has already reached a load-balancer instance responsible for the
@@ -151,7 +153,7 @@ and behaves when health, load, or membership changes.
 
 ---
 
-# 3. The Shared Load-Balancing Loop: Learn, Filter, Select, Remember
+## 3. The Shared Load-Balancing Loop: Learn, Filter, Select, Remember
 
 The central load-balancing operation can be reduced to six steps:
 
@@ -179,7 +181,7 @@ algorithms, and state.
     <center>{% include figure.html path="assets/img/load-balancers/decision_memory.svg" alt="A load balancer learning backend membership, filtering eligible servers, selecting a backend, and remembering that choice for related traffic while a new connection starts a new decision" caption="Selection happens at a boundary such as a new flow or request. Related traffic reuses the recorded choice; a later connection can make a new choice." %}</center>
 </div>
 
-## How Does the Load Balancer Know Which Servers Exist?
+### How Does the Load Balancer Know Which Servers Exist?
 
 The balancer does not discover a suitable server by searching the network when
 a client packet arrives. Its control plane already has a configured route and
@@ -218,7 +220,7 @@ database during every request. Two instances may briefly have different
 snapshot versions while an update propagates, but both continue making local
 decisions from complete snapshots.
 
-## When Does It Choose a Server?
+### When Does It Choose a Server?
 
 A backend is selected only when a **new selection unit** begins. What counts as
 new depends on the layer:
@@ -249,7 +251,7 @@ concurrent streams. A proxy that understands those protocols can make a new
 backend choice at each request or stream boundary even though the client TCP
 connection remains attached to the same proxy.
 
-## On What Basis Is the Server Selected?
+### On What Basis Is the Server Selected?
 
 Selection has two stages:
 
@@ -276,7 +278,7 @@ balance the system if one request performs a large report and the other nine
 read a cached value. Algorithms choose among imperfect signals; they do not
 measure an objective quantity called load.
 
-## What Does It Keep Track Of?
+### What Does It Keep Track Of?
 
 The required memory depends on what the balancer terminates or forwards:
 
@@ -320,7 +322,7 @@ That difference explains why copying a NAT mapping to a standby can sometimes
 preserve packet forwarding, while copying the name `B2` cannot reconstruct a
 TCP connection terminated by a failed proxy.
 
-## Does the Load Balancer Maintain the Client Session?
+### Does the Load Balancer Maintain the Client Session?
 
 It depends on what “session” means.
 
@@ -342,7 +344,7 @@ consistent across balancer instances without a shared session table. A mutable
 affinity table must instead be shared, replicated, or allowed to disappear on
 failure.
 
-## Does the Same Client Reach the Same Balancer and Server?
+### Does the Same Client Reach the Same Balancer and Server?
 
 Not necessarily. Consider two connections opened by the same laptop:
 
@@ -383,7 +385,7 @@ or a client token so any healthy backend can serve the next request. Affinity
 can still improve cache locality, but it is then an optimization rather than
 the only place the session can survive.
 
-## The Payment Request as One Complete Loop
+### The Payment Request as One Complete Loop
 
 The local payment example now has a precise sequence:
 
@@ -410,7 +412,7 @@ The local payment example now has a precise sequence:
 
 ---
 
-# 4. What Exactly Is Being Balanced?
+## 4. What Exactly Is Being Balanced?
 
 Several units are commonly conflated:
 
@@ -440,7 +442,7 @@ that identity after reconnection.
 | HTTP request or protocol stream | L7 proxying | Backend may change at a request boundary |
 | Application session | Cookie or application-key affinity | Selection can persist across connections |
 
-## Layer 4 Sees Transport Information
+### Layer 4 Sees Transport Information
 
 A **Layer 4**, or **L4**, balancer works mainly with IP addresses, ports, and
 transport protocol. It can distribute TCP connections or UDP flows without
@@ -456,7 +458,7 @@ If TLS passes through unchanged, the L4 balancer sees encrypted application
 bytes. It can route using transport identity and sometimes limited handshake
 metadata, but it cannot parse the encrypted HTTP request body or path.
 
-## Layer 7 Understands an Application Protocol
+### Layer 7 Understands an Application Protocol
 
 A **Layer 7**, or **L7**, proxy terminates or decodes a protocol such as HTTP,
 gRPC, or Redis. It can select using hostname, path, header, method, or another
@@ -502,7 +504,7 @@ layer.
 
 ---
 
-# 5. L4 Flow Identity and Connection Tracking
+## 5. L4 Flow Identity and Connection Tracking
 
 A TCP or UDP flow is commonly keyed by:
 
@@ -573,7 +575,7 @@ with dead state.
 Connection-table capacity can dominate a balancer serving millions of mostly
 idle flows. Requests per second alone does not describe that load.
 
-## Stateless L4 Balancers Use the Same Math Everywhere
+### Stateless L4 Balancers Use the Same Math Everywhere
 
 Not every high-performance L4 balancer synchronizes a live per-flow table
 across all physical machines. Systems such as Maglev-style software load
@@ -616,7 +618,7 @@ use hashing schemes that minimize remapping when proxies are added or removed.
 
 ---
 
-# 6. L4 Forwarding Modes Own Different State
+## 6. L4 Forwarding Modes Own Different State
 
 “L4 load balancer” describes the selection layer, not one fixed data path.
 Four common forwarding shapes make different address, performance, and failure
@@ -626,7 +628,7 @@ tradeoffs.
     <center>{% include figure.html path="assets/img/load-balancers/forwarding_modes.svg" alt="Comparison of full proxy, NAT, direct server return, and IP tunnel forwarding paths" caption="The forwarding mode determines which addresses change, where transport state lives, and whether responses cross the load balancer." %}</center>
 </div>
 
-## Full TCP Proxy
+### Full TCP Proxy
 
 A full proxy owns two independent connections:
 
@@ -646,7 +648,7 @@ Both request and response bytes traverse the proxy. A proxy crash loses the
 kernel TCP sockets it terminated; another process cannot reconstruct those
 live sequence spaces from the backend list alone.
 
-## Destination and Source NAT
+### Destination and Source NAT
 
 In a NAT design, the client addresses the VIP. The balancer rewrites the
 destination to the selected backend and often rewrites the source so the reply
@@ -681,7 +683,7 @@ dst = 203.0.113.8:51024
 Source NAT simplifies the return path but hides the original client address
 from the backend and consumes translated source-port space.
 
-## Direct Server Return
+### Direct Server Return
 
 With **Direct Server Return**, or **DSR**, the balancer selects the inbound path
 but the backend sends response packets directly to the client:
@@ -696,7 +698,7 @@ its local network, and the reply must use the address the client contacted.
 DSR removes high-volume response traffic from the balancer but creates an
 asymmetric path and reduces response visibility at the balancer.
 
-## IP Tunnelling
+### IP Tunnelling
 
 Tunnelling wraps the original packet in an outer packet addressed to the
 backend. After decapsulation, the backend sees the original destination VIP and
@@ -716,7 +718,7 @@ reaches it and it has—or can reproduce—the exact state its mode requires.
 
 ---
 
-# 7. Backend Eligibility Comes Before Scheduling
+## 7. Backend Eligibility Comes Before Scheduling
 
 A scheduler cannot safely choose from every address it has ever heard about.
 It chooses from the current **eligible pool**.
@@ -731,7 +733,7 @@ AND sufficiently healthy
 AND within locality and policy constraints
 ```
 
-## Discovery Describes Intended Membership
+### Discovery Describes Intended Membership
 
 Endpoints can come from static configuration, DNS, an orchestrator, a service
 registry, or a dynamic discovery stream. Discovery answers:
@@ -741,7 +743,7 @@ registry, or a dynamic discovery stream. Discovery answers:
 It does not prove that an endpoint is reachable from this proxy or capable of
 serving useful work now.
 
-## Health Is Evidence, Not Truth
+### Health Is Evidence, Not Truth
 
 Health can be observed at increasing depth:
 
@@ -763,7 +765,7 @@ detection, observes real connection failures, resets, timeouts, latency, or
 responses. Passive evidence sees the actual path but must distinguish a broken
 backend from a request-specific error or proxy-local network problem.
 
-## Health Needs Thresholds and Recovery
+### Health Needs Thresholds and Recovery
 
 One lost probe should not flap a backend in and out of service. A useful health
 state machine includes failure thresholds, success thresholds, and gradual
@@ -806,7 +808,7 @@ dependency initialization. **Slow start** ramps its effective weight from a
 small value to the configured value instead of sending a full share
 immediately.
 
-## Publish Complete Pool Snapshots
+### Publish Complete Pool Snapshots
 
 The **data plane** processes live client traffic and performs local selection.
 The **control plane** receives configuration, discovery, health, and drain
@@ -849,7 +851,7 @@ servers can recover some requests or intensify a cascading failure.
 
 ---
 
-# 8. Scheduling Chooses Which Imperfection to Tolerate
+## 8. Scheduling Chooses Which Imperfection to Tolerate
 
 The abstract selection is:
 
@@ -860,7 +862,7 @@ backend = select(traffic_key, eligible_pool, observed_load, policy)
 No scheduler sees future work. Most see only approximate local counters or
 delayed backend measurements.
 
-## Round Robin
+### Round Robin
 
 Round robin rotates through eligible endpoints:
 
@@ -878,7 +880,7 @@ Backend& roundRobin(
 It is cheap and predictable when backends and work are similar. It distributes
 selections, not CPU time, bytes, or completion latency.
 
-## Weighted Least Connections
+### Weighted Least Connections
 
 Connection duration makes active count a useful—but incomplete—load signal:
 
@@ -894,7 +896,7 @@ may be better approximations. EWMA gives recent measurements more influence
 while retaining some history, so it reacts without following every brief
 spike.
 
-## Power of Two Choices
+### Power of Two Choices
 
 Scanning a very large pool for every selection is expensive. A bounded
 alternative samples two eligible endpoints and chooses the less loaded one:
@@ -913,7 +915,7 @@ Backend& powerOfTwo(
 It avoids much of the skew of one random choice while keeping selection work
 constant.
 
-## Rendezvous Hashing
+### Rendezvous Hashing
 
 Affinity can choose the backend with the greatest stable score:
 
@@ -952,7 +954,7 @@ policy.
 
 ---
 
-# 9. L7 Proxying Adds Routing and Connection Pools
+## 9. L7 Proxying Adds Routing and Connection Pools
 
 An L7 proxy parses a validated request before choosing a route and endpoint:
 
@@ -991,7 +993,7 @@ several upstream connections for concurrency. HTTP/2 and HTTP/3 can multiplex
 many request streams on one upstream connection, subject to stream limits and
 head-of-line or loss behavior at their transport layer.
 
-## Preserve Client Identity Through a Trust Boundary
+### Preserve Client Identity Through a Trust Boundary
 
 A full proxy's backend connection originates from the proxy, so the backend
 naturally sees the proxy address. Original address or authenticated identity
@@ -1008,7 +1010,7 @@ source or identity.
 
 ---
 
-# 10. Affinity Is Stronger Than Ordinary Load Balancing
+## 10. Affinity Is Stronger Than Ordinary Load Balancing
 
 Once an L4 balancer chooses a backend path for a TCP connection, preserving
 that mapping is required for transport correctness. This **connection
@@ -1017,7 +1019,7 @@ affinity** is automatic and ends with the connection.
 **Application-session affinity**, often called persistence or stickiness, can
 span several requests or connections. It needs an application-level key.
 
-## Why Source-IP Hashing Is Coarse
+### Why Source-IP Hashing Is Coarse
 
 Source-IP hashing requires no cookie:
 
@@ -1030,7 +1032,7 @@ change networks, IPv6 privacy addresses rotate, or one organization's address
 range dominates traffic. An IP address is a network locator, not a durable
 user-session identity.
 
-## Cookie or Application-Key Affinity
+### Cookie or Application-Key Affinity
 
 An L7 proxy can set a cookie or hash a stable application key:
 
@@ -1057,7 +1059,7 @@ breaking affinity when an endpoint crosses an overload threshold.
 
 ---
 
-# 11. Backpressure and Overload Decide Who Waits
+## 11. Backpressure and Overload Decide Who Waits
 
 A load balancer is also a collection of queues, even when configuration never
 uses that word:
@@ -1070,7 +1072,7 @@ bytes waiting for a slow client or backend
 retries waiting for another attempt
 ```
 
-## Backpressure Crosses a Full Proxy
+### Backpressure Crosses a Full Proxy
 
 If a backend reads slowly:
 
@@ -1090,7 +1092,7 @@ proxy-wide memory exhaustion.
 Every connection table, pending-connect set, request queue, output buffer, and
 retry path needs both a limit and a policy for reaching it.
 
-## Latency Multiplies Concurrency
+### Latency Multiplies Concurrency
 
 Little's Law relates average in-flight work `L`, arrival rate `lambda`, and
 average time in the system `W`:
@@ -1114,7 +1116,7 @@ L = 20,000 * 0.500 = 10,000 in-flight requests
 Traffic did not increase, but memory, request concurrency, pool pressure, and
 timeout exposure increased tenfold.
 
-## Bound the Waiting Room
+### Bound the Waiting Room
 
 Useful limits include:
 
@@ -1131,7 +1133,7 @@ Once useful capacity is exhausted, failing quickly can be safer than accepting
 work that cannot finish before its deadline. **Load shedding** deliberately
 rejects a bounded part of offered traffic to protect work already admitted.
 
-## Failure Detection Does Not Create Capacity
+### Failure Detection Does Not Create Capacity
 
 If four equal backends normally run at 80% utilization, losing one asks the
 remaining three to absorb:
@@ -1149,7 +1151,7 @@ failed endpoint perfectly and still cause the other three to fail.
 
 ---
 
-# 12. Timeouts and Retries Operate Under One Deadline
+## 12. Timeouts and Retries Operate Under One Deadline
 
 A request can have several timers:
 
@@ -1176,7 +1178,7 @@ cannot safely replay an arbitrary partial byte stream on a new backend
 connection because it does not know the application operation or how much the
 backend already processed.
 
-## A Missing Response Creates an Ambiguous Outcome
+### A Missing Response Creates an Ambiguous Outcome
 
 Consider:
 
@@ -1200,7 +1202,7 @@ Automatic retries are strongest when:
 - the overall deadline still has useful budget;
 - attempts and aggregate retry traffic are bounded.
 
-## Retry Amplification
+### Retry Amplification
 
 <div>
     <center>{% include figure.html path="assets/img/load-balancers/retry_amplification.svg" alt="A backend slowdown causing timeouts, retries, additional work, and a cascading feedback loop" caption="A retry is new offered load. Budgets and admission control prevent recovery traffic from becoming the incident." %}</center>
@@ -1231,7 +1233,7 @@ recover.
 
 ---
 
-# 13. Draining and Failure Affect New and Existing Work Differently
+## 13. Draining and Failure Affect New and Existing Work Differently
 
 Removing a backend for deployment should not resemble a crash:
 
@@ -1254,7 +1256,7 @@ long-polling requests, and streaming RPCs can remain open for hours. A finite
 policy needs a grace period, protocol-specific notice where possible, a hard
 deadline, and randomized client reconnect behavior.
 
-## Unexpected Backend Failure
+### Unexpected Backend Failure
 
 When a backend crashes:
 
@@ -1267,7 +1269,7 @@ When a backend crashes:
 Choosing a replacement for new work is much easier than preserving existing
 transport or application execution state.
 
-## The Load-Balancer Tier Must Also Be Redundant
+### The Load-Balancer Tier Must Also Be Redundant
 
 Once several backends sit behind one proxy, that proxy is the next failure
 domain.
@@ -1276,27 +1278,27 @@ domain.
     <center>{% include figure.html path="assets/img/load-balancers/load_balancer_ha.svg" alt="Active passive virtual IP failover, active active ECMP distribution, and anycast regional load balancing" caption="Restoring a path to the VIP is different from preserving state owned by a failed load-balancer instance." %}</center>
 </div>
 
-### Active/Passive
+#### Active/Passive
 
 One instance owns or advertises the VIP while another waits. On failure, the
 standby takes over and network state converges. New connections can recover
 once the VIP is reachable. Existing full-proxy connections usually cannot,
 because their client and backend TCP sockets belonged to the failed kernel.
 
-### Active/Active
+#### Active/Active
 
 ECMP can distribute flows across several instances. Routers commonly hash
 packet headers so one flow converges on one next hop. Membership changes can
 alter paths, flow sizes remain uneven, and each stateful connection still has
 one actual owner.
 
-### Anycast Across Sites
+#### Anycast Across Sites
 
 Several regions can advertise the same service address. Routing selects a
 reachable, policy-preferred site. A route change can move new connections, but
 Internet routing is not an application-session migration protocol.
 
-### State Synchronization Has a Precise Limit
+#### State Synchronization Has a Precise Limit
 
 Packet-forwarding balancers can replicate NAT or connection mappings to a
 standby. Replication has delay, ordering, bandwidth, and fencing requirements.
@@ -1322,7 +1324,7 @@ Each line is a stronger and different guarantee.
 
 ---
 
-# 14. Optional Implementation Deep Dive: A Full TCP Proxy
+## 14. Optional Implementation Deep Dive: A Full TCP Proxy
 
 The system model does not require a particular implementation. This section
 shows why a production full proxy uses explicit non-blocking state instead of
@@ -1346,7 +1348,7 @@ The C++ fragments below expose those state contracts. They are connected pieces
 of a proxy design, not a complete server with listener setup, TLS, backend
 selection, logging, and every error path.
 
-## One Object Joins Two Independent Sockets
+### One Object Joins Two Independent Sockets
 
 ```cpp
 enum class Phase {
@@ -1400,7 +1402,7 @@ application still must call the non-blocking socket operation and handle
 `EAGAIN`, because readiness can change before the operation runs and one event
 does not imply that an entire request is available.
 
-## The Read Handler Enforces a High-Water Mark
+### The Read Handler Enforces a High-Water Mark
 
 The destination queue limit is checked before reading more source bytes:
 
@@ -1463,14 +1465,14 @@ backend writes -> queue falls below low watermark
 Using separate high and low thresholds avoids rapidly toggling read interest at
 one exact byte count.
 
-## Half-Close Is Directional
+### Half-Close Is Directional
 
 TCP is full duplex. If the client sends `FIN`, it has closed only its sending
 direction. The proxy can finish flushing already-read client bytes, half-close
 the backend write direction, and continue relaying a backend response. Closing
 both sockets immediately can truncate valid data.
 
-## Multi-Core Ownership
+### Multi-Core Ownership
 
 Modern NICs expose several receive queues. Receive-side scaling hashes flows so
 different queues and CPUs can process traffic in parallel while preserving
@@ -1510,7 +1512,7 @@ protocol state somewhere.
 
 ---
 
-# 15. The Proxy Is a Security Boundary
+## 15. The Proxy Is a Security Boundary
 
 An Internet-facing proxy commonly enforces:
 
@@ -1525,7 +1527,7 @@ A permissive route can expose an internal backend. Conflicting HTTP framing or
 authority interpretation can make proxy and backend enforce different rules.
 Trusting an unsanitized forwarding header lets a client forge identity.
 
-## Resource Exhaustion Is Often About State
+### Resource Exhaustion Is Often About State
 
 An attacker need not send high bandwidth if it can hold scarce state:
 
@@ -1555,7 +1557,7 @@ prevents the internal hop from becoming an unauthenticated plaintext boundary.
 
 ---
 
-# 16. Capacity and Observability Must Follow the Decision Path
+## 16. Capacity and Observability Must Follow the Decision Path
 
 A load balancer can saturate on different dimensions:
 
@@ -1571,7 +1573,7 @@ A load balancer can saturate on different dimensions:
 “One million requests per second” says little without message size, connection
 reuse, protocol, TLS behavior, latency distribution, and failure state.
 
-## Measure Each Stage
+### Measure Each Stage
 
 Separate at least:
 
@@ -1609,7 +1611,7 @@ Fleet averages can hide one overloaded backend, route, tenant, worker shard, or
 availability zone. Dimensions must be rich enough to locate skew but bounded
 enough not to overload the monitoring system.
 
-## Capacity for Failure
+### Capacity for Failure
 
 Planning includes the largest expected burst plus:
 
@@ -1626,7 +1628,7 @@ largest benchmark number under a perfectly healthy steady state.
 
 ---
 
-# 17. The Payment Failure, End to End
+## 17. The Payment Failure, End to End
 
 Return to the local payment path:
 
@@ -1663,7 +1665,7 @@ Existing flows survive only when the forwarding design and replicated state
 provide that exact guarantee. New flows can usually move to another healthy
 balancer instance.
 
-## What Load Balancing Can Provide
+### What Load Balancing Can Provide
 
 With correct policy and sufficient capacity, the layer can provide:
 
@@ -1705,7 +1707,7 @@ when its ownership, capacity, and recovery guarantees are stated precisely.
 
 ---
 
-# Compact Glossary
+## Compact Glossary
 
 | Term | Direct meaning |
 |---|---|
@@ -1738,7 +1740,7 @@ when its ownership, capacity, and recovery guarantees are stated precisely.
 
 ---
 
-# References
+## References
 
 1. IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html)
 2. IETF, [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)

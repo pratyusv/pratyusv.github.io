@@ -5,6 +5,7 @@ description: "Follow a music leaderboard from start and stop events to a Redis d
 categories:
   - "System Design"
 tags: [system-design, top-k, active-listeners, streaming, redis, resiliency]
+list_title: "the Top K Songs by Active Listeners"
 ---
 
 A listener opens a music app and starts `song_101`. Its listener count increases

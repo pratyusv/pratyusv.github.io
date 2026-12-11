@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, value-categories, lvalue, rvalue, references, move-semantics]
+topic: "Ownership & Language"
 ---
 
 ## Why Value Categories Matter

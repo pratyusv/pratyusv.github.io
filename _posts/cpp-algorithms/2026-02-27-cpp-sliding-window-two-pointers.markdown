@@ -5,6 +5,7 @@ title: Sliding Window and Two Pointers
 date: 2026-02-27 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, sliding-window, two-pointers, array]
+topic: "Arrays, Windows & Stacks"
 ---
 
 ## Fixed-Size Window Sum

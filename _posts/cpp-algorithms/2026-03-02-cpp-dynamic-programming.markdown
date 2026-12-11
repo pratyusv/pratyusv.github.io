@@ -5,6 +5,7 @@ title: Dynamic Programming
 date: 2026-03-02 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, dynamic-programming]
+topic: "Dynamic Programming & Strings"
 ---
 
 ## 1D DP: Fibonacci

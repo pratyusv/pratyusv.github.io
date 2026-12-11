@@ -5,6 +5,7 @@ title: Shortest Path and MST
 date: 2026-02-25 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, shortest-path, mst]
+topic: "Graphs & Trees"
 ---
 
 ## Dijkstra (Non-negative Weights)

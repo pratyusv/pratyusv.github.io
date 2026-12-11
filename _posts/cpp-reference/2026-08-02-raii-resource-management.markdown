@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, raii, resource-management, exception-safety, ownership]
+topic: "Ownership & Language"
 ---
 
 ## What RAII Means

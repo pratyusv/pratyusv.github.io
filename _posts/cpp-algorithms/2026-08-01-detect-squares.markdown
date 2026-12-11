@@ -5,6 +5,7 @@ title: Detect Squares
 date: 2026-08-01 13:00:00-0000
 categories: C++
 tags: [cpp, algorithms, geometry, counting, hashmap, interview]
+topic: "Geometry & Range Queries"
 ---
 
 ## Problem

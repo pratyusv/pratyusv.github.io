@@ -11,6 +11,7 @@ categories: C++
 tags: [cpp, stl, containers, set, multiset, unordered-set]
 redirect_from:
   - /blog/2023/set/
+topic: "Containers & Iterators"
 ---
 
 ## Overview

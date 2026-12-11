@@ -6,21 +6,21 @@ date: 2022-01-06 00:00:00-0000
 categories: ['System Design']
 ---
 
-### Requirements
-#### Functional
+#### Requirements
+##### Functional
 1.  Support 1:1 chats
 2. Support Group chats
 3. Should be able to upload media: video, images
 4. Should indicate: sent, read, last seen
 
-#### Non Functional
+##### Non Functional
 1. Highly Available
 2. Low Latency
 3. Highly Scalable
 
 ---
 
-### Capacity Estimation
+#### Capacity Estimation
 
 Let's assume 
 * Daily Active Users: *500 Million*
@@ -47,7 +47,7 @@ We can store 10 years of chat history
         2.5 TB / 8400 secs ~ 30 MB/sec
 ```
 ---
-# Architecture
+## Architecture
 
 <div>
     {% include figure.html path="assets/img/chatApp/Architecture.png" %}
@@ -56,7 +56,7 @@ We can store 10 years of chat history
 ---
 
 
-# Database Design
+## Database Design
 
 * To store messages, we do not require RDBMS as we will not be performing any complex relational ops like joins.
 * `key-value` based databases are most suitable: `Cassandra, HBase, BigTable`
@@ -121,7 +121,7 @@ We need two tables to capture the relationship between users and groups.
         
 ---
 
-# API Design
+## API Design
 
 We keep our APIs simple:
 
@@ -130,7 +130,7 @@ We keep our APIs simple:
 
 
 ---
-### Services Overview
+#### Services Overview
 
 1. WebSocket Handler
 2. WebSocket Manager
@@ -143,14 +143,14 @@ We keep our APIs simple:
 
 ---
 
-# Design
+## Design
 
 <p> Concepts </p>
 1. We can maintain **WebSockets or Long polling** between user devices and servers to **push** notifications.
 2. We can keep track of users connected to a particular server using a *Redis Cache*.
 
 
-#### Components
+##### Components
 
 <p> Connection Components </p>
 1. **WebSocket Handler**: The user connects to this WebSocket handler which keeps an open connection between user and server to push notifications.
@@ -177,7 +177,7 @@ When connection breaks between user and WebSocket and the user re-establishes co
 
 ---
 
-# Message Flow
+## Message Flow
 
 <br/>
 
@@ -187,7 +187,7 @@ When connection breaks between user and WebSocket and the user re-establishes co
 
 <br/>
 
-## Message Send/Recieve
+### Message Send/Recieve
 
 1. UserA connects to a WebSocket Handler on a port. This information is sent to *Websocket Manager* which stores it in its *Redis Cache*. This mapping *[UserID: WebSocket]* can be later used by other WebSocket Handler who want to send messages to UserA. UserA is assigned port: 10562.
 2. UserA sends the message to WebSocket Handler intended to UserB
@@ -203,7 +203,7 @@ When connection breaks between user and WebSocket and the user re-establishes co
 
 <br/>
 
-## Group Messaging
+### Group Messaging
 
 **Group Service**
 
@@ -220,7 +220,7 @@ The group Message handler sits on top of the Kafka queue and is responsible for 
 <br/>
 <br/>
 
-### Message Flow
+#### Message Flow
 1. User sends a Msg and the group that it needs to be sent to.
 2. Message service stores the message in the database as well as in a Kafka queue.
 3. *Group Message Handler* retrieves the messages from Kafka queue and queries Group Service to find out the users associated with that group.
@@ -228,7 +228,7 @@ The group Message handler sits on top of the Kafka queue and is responsible for 
 
 <br/>
 
-## Media Messages
+### Media Messages
 
 For a media message, ideally, it is compressed and encrypted at the sender's end. Similarly, decryption and uncompression happen at the receiver's end. When a user sends a media message following steps are taken:
 1. Media is uploaded to a server and an id is generated that is sent back to the user.
@@ -243,7 +243,7 @@ The media is stored in the S3 database. Depending upon the usage it may be store
 
 ---
 
-### References:
+#### References:
 
 * [Link 1](https://towardsdatascience.com/ace-the-system-interview-design-a-chat-application-3f34fd5b85d0)
 * [CodeKarle](https://www.codekarle.com/system-design/Whatsapp-system-design.html)

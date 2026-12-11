@@ -1,10 +1,12 @@
 ---
 layout: single
 comments: true
-title: Basic Algorithms
+title: "Graph Traversals, Tries, and Heap Implementations"
 date: 2026-02-22 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, heap, trie]
+topic: "Graphs & Trees"
+description: "C++ implementations of graph traversal, tries, priority queues, and custom heaps."
 ---
 
 ## 1. Graph: Graph Class + BFS and DFS

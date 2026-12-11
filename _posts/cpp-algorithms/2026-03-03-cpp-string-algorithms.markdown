@@ -5,6 +5,7 @@ title: String Algorithms
 date: 2026-03-03 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, strings, kmp, z-function, hashing]
+topic: "Dynamic Programming & Strings"
 ---
 
 ## KMP Prefix Function

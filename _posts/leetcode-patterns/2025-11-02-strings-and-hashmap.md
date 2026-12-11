@@ -1,9 +1,10 @@
 ---
 layout: single
 comments: true
-title: "Strings and Hashmaps I"
+title: "Strings: Anagrams, Hashing, and Palindromes"
 date: 2025-11-02
 categories: [LeetCode]
+description: "Worked C++ solutions using frequency maps, grouping, and palindrome expansion."
 ---
 
 ## Strings & Hashmaps I

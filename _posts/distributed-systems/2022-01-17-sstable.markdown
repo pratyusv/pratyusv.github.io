@@ -5,6 +5,7 @@ title: SSTable
 date: 2022-01-17 00:00:00-0000
 description: Persistent Sorted Storage
 categories: ['Distributed Systems Components']
+topic: "Storage & Databases"
 ---
 
 `SSTable` stands for `Sorted String Table`.

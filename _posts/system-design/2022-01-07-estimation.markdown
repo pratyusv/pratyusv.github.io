@@ -8,9 +8,9 @@ tags: [system-design, capacity-planning, scalability, performance, reliability]
 categories: ['System Design']
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## What Capacity Estimation Is For
+### What Capacity Estimation Is For
 
 A system-design estimate converts a product workload into an infrastructure
 model:
@@ -40,7 +40,7 @@ For example, an estimate may reveal that:
 The useful output is therefore not one impressive number. It is a model that
 connects assumptions to consequences.
 
-## Estimation Is Not Benchmarking
+### Estimation Is Not Benchmarking
 
 Arithmetic cannot determine how many requests a particular server process can
 handle. That depends on implementation, hardware, query plans, payloads,
@@ -62,7 +62,7 @@ at the target latency and utilization
 
 Only then can the model translate demand into an instance count.
 
-## Prefer Ranges to False Precision
+### Prefer Ranges to False Precision
 
 Inputs such as daily active users, peak multiplier, cache hit ratio, and record
 size are rarely exact. A result such as:
@@ -83,9 +83,9 @@ The range exposes uncertainty and encourages sensitivity analysis.
 
 ---
 
-# 2. Units and Conversion Rules
+## 2. Units and Conversion Rules
 
-## Decimal and Binary Prefixes
+### Decimal and Binary Prefixes
 
 Capacity discussions often mix decimal storage units with binary memory units.
 State the convention before calculating.
@@ -105,7 +105,7 @@ applied consistently.
 This article uses decimal units for traffic and persistent storage unless a
 binary unit is written explicitly.
 
-## Bits and Bytes
+### Bits and Bytes
 
 Network interfaces are frequently described in bits per second:
 
@@ -117,7 +117,7 @@ Network interfaces are frequently described in bits per second:
 Do not compare an estimate in gigabytes per second directly with a network
 interface rated in gigabits per second.
 
-## Time Conversions
+### Time Conversions
 
 ~~~text
 1 minute = 60 seconds
@@ -143,7 +143,7 @@ Useful daily-rate conversions are:
 | 100 million | 1,157 |
 | 1 billion | 11,574 |
 
-## Keep Units in the Formula
+### Keep Units in the Formula
 
 Dimensional analysis catches mistakes:
 
@@ -166,9 +166,9 @@ wrong even if the arithmetic is correct.
 
 ---
 
-# 3. Build the Workload Model
+## 3. Build the Workload Model
 
-## Start With Behavior
+### Start With Behavior
 
 Do not begin by guessing server count. Begin with actions:
 
@@ -196,7 +196,7 @@ writes/day = 5,000,000 *  2 =  10,000,000
 total/day  = 110,000,000
 ~~~
 
-## Separate Workload Classes
+### Separate Workload Classes
 
 An average across unrelated operations hides resource differences. Model at
 least the dominant paths separately:
@@ -211,7 +211,7 @@ least the dominant paths separately:
 A system serving 10,000 metadata reads per second is not equivalent to one
 serving 10,000 uploads per second.
 
-## Distinguish Product Events From Internal Operations
+### Distinguish Product Events From Internal Operations
 
 One user action may fan out:
 
@@ -235,7 +235,7 @@ internal_write_rate =
     external_write_rate * writes_per_action
 ~~~
 
-## Record Every Assumption
+### Record Every Assumption
 
 A useful estimate starts with a table that another engineer can challenge:
 
@@ -256,9 +256,9 @@ Assumptions are not weaknesses in the model. Hidden assumptions are.
 
 ---
 
-# 4. From Daily Volume to Request Rate
+## 4. From Daily Volume to Request Rate
 
-## Average Rate
+### Average Rate
 
 For an operation count `N_day`:
 
@@ -286,7 +286,7 @@ The total average rate is approximately:
 1,157 + 116 = 1,273 requests/second
 ~~~
 
-## Average Is Not Provisioning Load
+### Average Is Not Provisioning Load
 
 Traffic is shaped by time zones, work schedules, live events, retries, batch
 jobs, marketing campaigns, and client synchronization. Capacity must normally
@@ -307,7 +307,7 @@ peak total  = 1,273 * 8 = 10,185 requests/second
 The peak multiplier should come from observed traffic where possible. If it is
 unknown, calculate low, base, and high cases rather than silently assuming one.
 
-## Different Peaks Can Occur at Different Times
+### Different Peaks Can Occur at Different Times
 
 Read, write, batch, and regional-failover peaks may not coincide:
 
@@ -322,7 +322,7 @@ Blindly adding every independent maximum can overestimate capacity. Assuming
 they never overlap can underestimate it. Model the combinations that can
 plausibly occur together.
 
-## Arrival Distribution Matters
+### Arrival Distribution Matters
 
 Ten thousand requests uniformly spread across one second are easier to absorb
 than ten thousand arriving in the same few milliseconds. Per-second averages
@@ -334,9 +334,9 @@ and a burst model.
 
 ---
 
-# 5. Concurrency and Little's Law
+## 5. Concurrency and Little's Law
 
-## Rate Is Not Concurrency
+### Rate Is Not Concurrency
 
 Requests per second measures arrival rate. Concurrent requests measure how much
 work is in flight.
@@ -370,7 +370,7 @@ L = 10,185 * 0.600
 This is why a dependency slowdown creates memory, socket, thread, and
 connection-pool pressure before request rate changes.
 
-## Use the Correct Time
+### Use the Correct Time
 
 For average concurrency, use average time. For a conservative queue,
 connection-pool, or memory estimate, a high-percentile duration may be useful,
@@ -382,7 +382,7 @@ average concurrency model: average rate * average duration
 stress approximation: peak rate * p95 or deadline duration
 ~~~
 
-## Long-Lived Connections Need a Separate Model
+### Long-Lived Connections Need a Separate Model
 
 WebSockets, database sessions, and streaming RPCs are not well represented by
 ordinary request concurrency:
@@ -405,9 +405,9 @@ heartbeat traffic.
 
 ---
 
-# 6. Network Bandwidth
+## 6. Network Bandwidth
 
-## Calculate Ingress and Egress Separately
+### Calculate Ingress and Egress Separately
 
 For peak request rate (R):
 
@@ -436,7 +436,7 @@ protocol framing, TLS, retransmissions, acknowledgements, and sometimes
 encapsulation. Measure the ratio under representative traffic rather than
 adding an arbitrary universal percentage.
 
-## Account for Internal Hops
+### Account for Internal Hops
 
 One external response may cross several internal network boundaries:
 
@@ -458,7 +458,7 @@ internal bandwidth =
     * average internal payload
 ~~~
 
-## Convert Rate Into Daily Transfer
+### Convert Rate Into Daily Transfer
 
 At an average response rate of 1,273 responses per second and 1,500 bytes per
 response:
@@ -472,7 +472,7 @@ daily response payload =
 Daily and monthly transfer matter for cost even when the network interface has
 ample throughput.
 
-## Compression Changes CPU as Well as Bandwidth
+### Compression Changes CPU as Well as Bandwidth
 
 Compression may reduce network bytes while increasing CPU time and latency.
 The right model includes both:
@@ -486,9 +486,9 @@ Do not assume that smaller payloads are free.
 
 ---
 
-# 7. Persistent Storage
+## 7. Persistent Storage
 
-## Begin With Logical Data
+### Begin With Logical Data
 
 For fixed-size records:
 
@@ -509,7 +509,7 @@ logical storage =
 
 This is only the application payload.
 
-## Estimate the Record, Not Just the Obvious Field
+### Estimate the Record, Not Just the Obvious Field
 
 A durable record may contain:
 
@@ -539,7 +539,7 @@ A useful record-size estimate is:
 
 Verify the estimate later with serialized production-shaped data.
 
-## From Logical to Physical Storage
+### From Logical to Physical Storage
 
 Physical storage may include compression, indexes, replication, temporary
 compaction space, snapshots, and operational headroom:
@@ -578,7 +578,7 @@ With 30 percent operational headroom:
     <center>{% include figure.html path="assets/img/capacity-estimation/storage_layers.svg" alt="Logical application data expanding through indexes, replication, temporary operations, and free-space headroom into provisioned storage" caption="Logical payload is only the first layer of a physical storage estimate." %}</center>
 </div>
 
-## Storage Capacity Is Not Storage Throughput
+### Storage Capacity Is Not Storage Throughput
 
 A dataset can fit on a disk while exceeding its sustainable IOPS or bandwidth.
 Estimate separately:
@@ -596,7 +596,7 @@ An LSM-based database may turn one logical write into write-ahead-log traffic,
 memtable flushes, and repeated compaction writes. A replicated database also
 writes multiple copies.
 
-## Retention Is a Lifecycle
+### Retention Is a Lifecycle
 
 Not every byte needs the same storage tier:
 
@@ -612,9 +612,9 @@ deletion workflows.
 
 ---
 
-# 8. Compute Capacity
+## 8. Compute Capacity
 
-## Use Measured Service Capacity
+### Use Measured Service Capacity
 
 Suppose a representative load test shows one application instance can sustain:
 
@@ -636,7 +636,7 @@ The phrase “representative load test” matters. The test should include the
 actual read/write mix, payload distribution, dependency latency, connection
 reuse, TLS behavior, and logging.
 
-## A CPU-Time Cross-Check
+### A CPU-Time Cross-Check
 
 If a request consumes 2.5 milliseconds of CPU on average:
 
@@ -660,7 +660,7 @@ This is a cross-check, not a replacement for a benchmark. Lock contention,
 memory bandwidth, garbage collection, I/O waits, and tail latency can limit the
 service before average CPU reaches the target.
 
-## Include Background Work
+### Include Background Work
 
 Application traffic may share compute with:
 
@@ -678,9 +678,9 @@ the target utilization.
 
 ---
 
-# 9. Memory and Cache Capacity
+## 9. Memory and Cache Capacity
 
-## Estimate the Working Set
+### Estimate the Working Set
 
 A cache does not necessarily need to hold the entire durable dataset. It needs
 enough space for the useful working set:
@@ -717,7 +717,7 @@ With two copies and 20 percent headroom:
 60 GB * 2 * 1.20 = 144 GB
 ~~~
 
-## Hit Ratio Determines Origin Load
+### Hit Ratio Determines Origin Load
 
 For a 90 percent cache hit ratio:
 
@@ -746,7 +746,7 @@ A 20 percentage-point hit-ratio reduction triples origin load. Database
 capacity should therefore be tested against cold-cache startup, mass
 expiration, and cache failure rather than only steady-state hits.
 
-## Cache Hit Ratio Is Workload Dependent
+### Cache Hit Ratio Is Workload Dependent
 
 Cache capacity and hit ratio are not connected by one universal linear
 formula. The result depends on popularity distribution, object size,
@@ -755,7 +755,7 @@ expiration, eviction policy, and request correlation.
 Estimate the working set to choose an initial scale, then validate it with a
 trace or production metrics.
 
-## Memory for In-Flight Work
+### Memory for In-Flight Work
 
 Request handling also consumes memory:
 
@@ -777,9 +777,9 @@ global buffer limits.
 
 ---
 
-# 10. Database and Dependency Load
+## 10. Database and Dependency Load
 
-## Translate Requests Into Database Operations
+### Translate Requests Into Database Operations
 
 Application RPS is not database RPS. For each request class, enumerate the
 calls it creates:
@@ -801,7 +801,7 @@ logical database writes =
 
 Replication and storage-engine write amplification occur below this count.
 
-## Fanout Multiplies Dependency Load
+### Fanout Multiplies Dependency Load
 
 If every external request makes three synchronous RPCs:
 
@@ -814,7 +814,7 @@ At 10,185 peak requests per second, that is 30,555 dependency calls per
 second. The dependencies may become the capacity constraint before the
 frontend service.
 
-## Connection Pools Need a Queueing Model
+### Connection Pools Need a Queueing Model
 
 A database pool must support useful concurrency, not the full arrival rate:
 
@@ -833,7 +833,7 @@ A pool somewhat larger than this may absorb variation. A pool many times larger
 may simply allow more work to queue inside the database. Pool sizing should be
 tested against database saturation and request deadlines.
 
-## Count Background and Repair Traffic
+### Count Background and Repair Traffic
 
 Database capacity must leave room for:
 
@@ -851,9 +851,9 @@ Steady-state foreground traffic is only part of the workload.
 
 ---
 
-# 11. Reliability and Failure Headroom
+## 11. Reliability and Failure Headroom
 
-## Normal-Peak Capacity Is Not Enough
+### Normal-Peak Capacity Is Not Enough
 
 Nine instances may serve the normal peak, but nine is not necessarily the
 deployment target. The fleet must survive maintenance and expected failures.
@@ -876,7 +876,7 @@ leaves nine instances.
     <center>{% include figure.html path="assets/img/capacity-estimation/failure_headroom.svg" alt="Fourteen service instances distributed across three availability zones, with enough surviving instances after one zone fails" caption="Failure headroom is capacity that remains useful after the chosen failure domain disappears." %}</center>
 </div>
 
-## Headroom Has Several Purposes
+### Headroom Has Several Purposes
 
 Capacity margins cover different risks:
 
@@ -892,7 +892,7 @@ Capacity margins cover different risks:
 Do not combine them into one unexplained percentage. A failure-domain
 calculation and a forecast uncertainty range answer different questions.
 
-## Target Utilization Is a Latency Decision
+### Target Utilization Is a Latency Decision
 
 Running at 100 percent theoretical throughput leaves no room for bursts or
 failure. Queueing delay also rises sharply as a constrained resource approaches
@@ -910,7 +910,7 @@ storage <= 70% full
 These are examples, not universal constants. The correct targets come from the
 system's latency curve, scaling speed, recovery behavior, and failure policy.
 
-## Autoscaling Does Not Remove Base Capacity
+### Autoscaling Does Not Remove Base Capacity
 
 Autoscaling reacts after a signal crosses a threshold. New capacity needs time
 to provision, initialize, warm caches, load configuration, and pass health
@@ -929,9 +929,9 @@ or more standing headroom.
 
 ---
 
-# 12. A Complete Worked Example
+## 12. A Complete Worked Example
 
-## Product Assumptions
+### Product Assumptions
 
 Consider the read-heavy media metadata service introduced earlier:
 
@@ -958,7 +958,7 @@ Consider the read-heavy media metadata service introduced earlier:
 | Tested instance capacity | 1,200 RPS |
 | Availability zones | 3 |
 
-## Traffic
+### Traffic
 
 ~~~text
 daily reads  = 5,000,000 * 20 = 100,000,000
@@ -972,7 +972,7 @@ peak writes =   116 * 8 =   926/s
 peak total  = 10,185/s
 ~~~
 
-## Concurrency
+### Concurrency
 
 ~~~text
 stress concurrency approximation =
@@ -980,7 +980,7 @@ stress concurrency approximation =
     = 1,222 in-flight requests
 ~~~
 
-## Network
+### Network
 
 ~~~text
 peak ingress =
@@ -998,7 +998,7 @@ average daily response payload =
     = 165 GB/day
 ~~~
 
-## Storage
+### Storage
 
 ~~~text
 logical retained data =
@@ -1017,7 +1017,7 @@ provisioned with 30% headroom =
 This estimate does not yet include backups, temporary compaction peaks, or a
 second region. Those must be added if the proposed architecture uses them.
 
-## Cache
+### Cache
 
 ~~~text
 peak origin reads =
@@ -1029,7 +1029,7 @@ cache memory =
     = 144 GB
 ~~~
 
-## Application Fleet
+### Application Fleet
 
 ~~~text
 normal-peak instances =
@@ -1057,9 +1057,9 @@ assumptions.
 
 ---
 
-# 13. A Reproducible Calculator
+## 13. A Reproducible Calculator
 
-## Keep Inputs Separate From Derived Values
+### Keep Inputs Separate From Derived Values
 
 The following Python program implements the worked example. It is deliberately
 small enough to audit and modify:
@@ -1246,9 +1246,9 @@ repeatable, and easy to vary.
 
 ---
 
-# 14. Sensitivity and Uncertainty
+## 14. Sensitivity and Uncertainty
 
-## Vary the Inputs That Drive Architecture
+### Vary the Inputs That Drive Architecture
 
 Not every assumption deserves equal attention. Test the ones that change the
 architecture or dominate cost:
@@ -1279,7 +1279,7 @@ retention scenario:
   normal traffic and longer data lifetime
 ~~~
 
-## Find Breakpoints
+### Find Breakpoints
 
 A useful estimate identifies thresholds:
 
@@ -1294,7 +1294,7 @@ When does the hot working set stop fitting in memory?
 Breakpoints guide monitoring and scaling plans more effectively than one base
 number.
 
-## Reconcile the Model With Reality
+### Reconcile the Model With Reality
 
 After launch, compare:
 
@@ -1312,19 +1312,19 @@ not remain an interview artifact.
 
 ---
 
-# 15. Common Estimation Errors
+## 15. Common Estimation Errors
 
-## Treating Daily Volume as Peak Throughput
+### Treating Daily Volume as Peak Throughput
 
 Dividing by 86,400 produces an average. Provisioning directly from that number
 assumes perfectly uniform traffic.
 
-## Mixing Bits and Bytes
+### Mixing Bits and Bytes
 
 A 1 Gb/s interface does not carry 1 GB/s. Before protocol overhead, the
 theoretical conversion is 125 MB/s.
 
-## Multiplying User Count Directly by RPS
+### Multiplying User Count Directly by RPS
 
 Registered users are not simultaneously active users. Daily active users are
 not concurrent users. Concurrent users do not necessarily send one request
@@ -1332,41 +1332,41 @@ every second.
 
 Build the behavioral chain explicitly.
 
-## Using Payload Size as Physical Record Size
+### Using Payload Size as Physical Record Size
 
 Serialization, keys, indexes, metadata, replication, snapshots, and temporary
 maintenance space all add bytes.
 
-## Ignoring Read and Write Amplification
+### Ignoring Read and Write Amplification
 
 One application operation may become multiple database, index, log, and replica
 operations.
 
-## Deriving Server Count Without Measurement
+### Deriving Server Count Without Measurement
 
 Statements such as “one server handles 10,000 RPS” are meaningless without a
 workload, hardware profile, latency target, and saturation definition.
 
-## Applying Headroom Twice Without Saying So
+### Applying Headroom Twice Without Saying So
 
 If benchmark capacity already uses a 60 percent CPU target, then adding another
 40 percent “CPU headroom” may count the same margin twice. Failure headroom,
 forecast uncertainty, and utilization targets should be named separately.
 
-## Ignoring the Failure Case
+### Ignoring the Failure Case
 
 A fleet that meets peak demand only when every node and availability zone is
 healthy is not highly available.
 
-## Presenting Precision Without Uncertainty
+### Presenting Precision Without Uncertainty
 
 Round numbers appropriately and show which input controls the result.
 
 ---
 
-# 16. A Practical Estimation Workflow
+## 16. A Practical Estimation Workflow
 
-## Step 1: Define Scope
+### Step 1: Define Scope
 
 Write down:
 
@@ -1378,7 +1378,7 @@ Write down:
 - expected failure domain;
 - whether the estimate covers steady state, peak, or disaster recovery.
 
-## Step 2: Model Product Behavior
+### Step 2: Model Product Behavior
 
 For each important action, estimate:
 
@@ -1391,7 +1391,7 @@ active users
 Separate reads, writes, uploads, searches, background jobs, and long-lived
 connections.
 
-## Step 3: Calculate Average and Peak Rates
+### Step 3: Calculate Average and Peak Rates
 
 ~~~text
 average rate = operations/day / 86,400
@@ -1400,7 +1400,7 @@ peak rate    = average rate * measured or assumed peak factor
 
 Use different peak factors where workloads have different shapes.
 
-## Step 4: Derive Resource Demand
+### Step 4: Derive Resource Demand
 
 Calculate:
 
@@ -1412,7 +1412,7 @@ Calculate:
 - connection and buffer state;
 - benchmark-based compute.
 
-## Step 5: Apply Reliability Requirements
+### Step 5: Apply Reliability Requirements
 
 Test the model after:
 
@@ -1423,11 +1423,11 @@ Test the model after:
 - a regional failover adds traffic;
 - a rolling deployment temporarily duplicates capacity.
 
-## Step 6: Run Sensitivity Cases
+### Step 6: Run Sensitivity Cases
 
 Vary the two or three assumptions most likely to change the architecture.
 
-## Step 7: State the Result as a Range
+### Step 7: State the Result as a Range
 
 A concise conclusion might be:
 
@@ -1451,7 +1451,7 @@ That statement is more useful than a large table with unexplained precision.
 
 ---
 
-# 17. Conclusion
+## 17. Conclusion
 
 Capacity estimation is a chain of explicit relationships:
 
@@ -1475,7 +1475,7 @@ assumption challengeable, each formula reproducible, and each failure case
 explicit. An estimate becomes operationally valuable when it is later compared
 with measurements and updated as the workload changes.
 
-# References
+## References
 
 - [NIST Guide for the Use of the International System of Units](https://www.nist.gov/pml/special-publication-811)
 - [Little's Law, Operations Research, 1961](https://doi.org/10.1287/opre.9.3.383)

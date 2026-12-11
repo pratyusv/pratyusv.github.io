@@ -6,6 +6,8 @@ date: 2026-09-12 00:00:00+0100
 description: "A first-principles walkthrough of how a request moves from a client to a global edge, across private backbone infrastructure, through regional L4 and L7 load balancing, and finally to an application backend."
 tags: [networking, load-balancing, edge-computing, http, distributed-systems, system-design]
 categories: ['Distributed Systems Components']
+topic: "Networking & Delivery"
+list_title: "a Global Request Path"
 ---
 
 ## 1. Why the Request Path Matters

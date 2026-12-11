@@ -9,6 +9,8 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, concurrency, mutex, condition-variable, deadlock, producer-consumer]
+topic: "Threads & Concurrency"
+list_title: "C++ Concurrency: Building Safe Queues"
 ---
 
 > For a line-by-line explanation of thread, lock, and condition-variable syntax, start with [Threads, Mutexes, and Condition Variables]({% post_url cpp-reference/2026-08-02-cpp-threads-data-races-mutexes %}). This guide uses those mechanics to focus on design choices, compound invariants, shutdown, deadlock, and review.

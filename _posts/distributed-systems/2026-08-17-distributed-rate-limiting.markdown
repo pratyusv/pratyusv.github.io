@@ -8,9 +8,11 @@ tags: [rate-limiting, token-bucket, sliding-window, redis, quotas, api-gateway, 
 categories: ['Distributed Systems Components']
 redirect_from:
   - /blog/2021/ratelimiter/
+topic: "Caching & Messaging"
+list_title: "Distributed Rate Limiters"
 ---
 
-# 1. One API Key, Many Gateways
+## 1. One API Key, Many Gateways
 
 Tenant `acme` has this contract for `POST /search`:
 
@@ -43,7 +45,7 @@ limit and the maximum overshoot.
 
 ---
 
-# 2. Rate Limiting Is Admission Control
+## 2. Rate Limiting Is Admission Control
 
 A rate limiter decides whether a unit of work may enter a protected system now.
 It is not the same as authentication, billing, load balancing, or a circuit
@@ -67,7 +69,7 @@ the tenant's monthly purchased budget.
 
 ---
 
-# 3. First Define the Policy Key
+## 3. First Define the Policy Key
 
 The counter is meaningless until we define which requests share it. For the
 story, one descriptor is:
@@ -99,7 +101,7 @@ routes and allow only policy-approved dimensions.
 
 ---
 
-# 4. State the Contract Mathematically
+## 4. State the Contract Mathematically
 
 "10 requests per second" can mean several different traffic envelopes. Define:
 
@@ -132,7 +134,7 @@ products.
 
 ---
 
-# 5. Fixed Windows Are Cheap but Have a Boundary Burst
+## 5. Fixed Windows Are Cheap but Have a Boundary Burst
 
 Divide time into aligned windows and maintain one counter:
 
@@ -161,7 +163,7 @@ day.
 
 ---
 
-# 6. Sliding Logs Enforce the Literal Window
+## 6. Sliding Logs Enforce the Literal Window
 
 A sliding log stores the timestamp of every admitted request. At time `now`:
 
@@ -190,7 +192,7 @@ usually too expensive for every request on a high-throughput API.
 
 ---
 
-# 7. Sliding-Window Counters Approximate with Two Buckets
+## 7. Sliding-Window Counters Approximate with Two Buckets
 
 Keep counts for the current and previous fixed windows. If fraction `p` of the
 current window has elapsed, estimate:
@@ -214,7 +216,7 @@ one-minute buckets.
 
 ---
 
-# 8. Token Buckets Encode Sustained Rate and Burst
+## 8. Token Buckets Encode Sustained Rate and Burst
 
 A token bucket stores:
 
@@ -255,7 +257,7 @@ load while `B` makes ordinary client bursts usable.
 
 ---
 
-# 9. Leaky Buckets Shape Output Instead of Saving Burst Credit
+## 9. Leaky Buckets Shape Output Instead of Saving Burst Credit
 
 The phrase **leaky bucket** is used for related algorithms. The queue form puts
 accepted work into a bounded queue drained at a constant rate.
@@ -278,7 +280,7 @@ burst, then a concurrency or queue limit protects slow downstream work.
 
 ---
 
-# 10. GCRA Represents the Same Envelope as a Virtual Schedule
+## 10. GCRA Represents the Same Envelope as a Virtual Schedule
 
 The Generic Cell Rate Algorithm stores a theoretical arrival time `TAT`. Let:
 
@@ -309,7 +311,7 @@ implementations.
 
 ---
 
-# 11. A Local Token Bucket Is Fast
+## 11. A Local Token Bucket Is Fast
 
 Within one process, protect the state with one mutex or assign each key to one
 event-loop shard. A compact C++ sketch is:
@@ -350,7 +352,7 @@ must not create tokens or move refill backward.
 
 ---
 
-# 12. Local Buckets Do Not Form One Global Limit
+## 12. Local Buckets Do Not Form One Global Limit
 
 Suppose six gateways each hold a full 40-token bucket for Acme:
 
@@ -371,7 +373,7 @@ global quota unless the overshoot is part of the documented bound.
 
 ---
 
-# 13. A Shared Decision Must Be Atomic
+## 13. A Shared Decision Must Be Atomic
 
 A central rate-limit service can serialize the read-refill-decide-update step
 for Acme's key. Redis is a common state store because a script executes this
@@ -417,7 +419,7 @@ decision must route to that shard, often using a hash tag.
 
 ---
 
-# 14. The Synchronous Global Path Has a Cost
+## 14. The Synchronous Global Path Has a Cost
 
 With a per-request global check:
 
@@ -443,7 +445,7 @@ global service.
 
 ---
 
-# 15. One Logical Owner Must Not Be One Physical Server
+## 15. One Logical Owner Must Not Be One Physical Server
 
 Atomicity requires one **logical authority** for Acme's bucket. It does not
 require one physical rate-limit server.
@@ -482,7 +484,7 @@ be acceptable, and measurable, for approximate abuse protection. It is usually
 unacceptable for a purchased hard quota; use quorum-committed state or a
 durable reservation ledger for that boundary.
 
-## 15.1 Failover Has an Uncertain-Outcome Window
+### 15.1 Failover Has an Uncertain-Outcome Window
 
 Suppose the shard leader commits Acme's deduction and crashes before the reply
 reaches the gateway. The gateway observes a timeout, but cannot infer whether
@@ -512,7 +514,7 @@ or fail closed according to the limit's purpose.
 
 ---
 
-# 16. Shard by the Complete Limit Key
+## 16. Shard by the Complete Limit Key
 
 One state node cannot hold every tenant. Hash the canonical descriptor:
 
@@ -539,7 +541,7 @@ develops partition maps, epochs, and live migration in detail.
 
 ---
 
-# 17. Global Keys Become Hot Keys
+## 17. Global Keys Become Hot Keys
 
 Per-user keys distribute naturally. A global protection key such as
 `destination=search-cluster` receives every request and remains on one shard.
@@ -563,7 +565,7 @@ Striping trades strictness for throughput; quantify that trade.
 
 ---
 
-# 18. Entitlement and Scheduling Fairness Are Different
+## 18. Entitlement and Scheduling Fairness Are Different
 
 A per-tenant bucket stops one tenant from spending another tenant's contractual
 rate. It does not guarantee fair service after admission. Acme may admit ten
@@ -590,7 +592,7 @@ The limiter decides **whether** a request may enter. The scheduler decides
 
 ---
 
-# 19. Hierarchical Limiting Protects Multiple Boundaries
+## 19. Hierarchical Limiting Protects Multiple Boundaries
 
 One request can consume several budgets:
 
@@ -622,7 +624,7 @@ provide it.
 
 ---
 
-# 20. Local Plus Global Enforcement Reduces Load
+## 20. Local Plus Global Enforcement Reduces Load
 
 A two-stage path uses:
 
@@ -643,7 +645,7 @@ turns unused allocations and failure recovery into quota-accounting problems.
 
 ---
 
-# 21. Static Regional Quotas Are Predictable but Wasteful
+## 21. Static Regional Quotas Are Predictable but Wasteful
 
 For a global 1,000 requests/second limit, allocate:
 
@@ -667,7 +669,7 @@ double assignment.
 
 ---
 
-# 22. Leased Quota Buys Latency with Bounded Overshoot
+## 22. Leased Quota Buys Latency with Bounded Overshoot
 
 A global allocator grants each region a bounded number of tokens for an epoch:
 
@@ -699,7 +701,7 @@ permit more unreported spend.
 
 ---
 
-# 23. Rebalancing Quota Needs an Epoch
+## 23. Rebalancing Quota Needs an Epoch
 
 Suppose Europe is busy and Asia is idle. The allocator wants to transfer 80
 tokens from `ap-south` to `eu-west`.
@@ -725,7 +727,7 @@ fail-open policy.
 
 ---
 
-# 24. The Global Allocator Must Also Be Highly Available
+## 24. The Global Allocator Must Also Be Highly Available
 
 Regional leases remove the allocator from the per-request data path, but the
 allocator is still an authority: it decides how much simultaneously spendable
@@ -779,7 +781,7 @@ version can create new spendable quota.
 
 ---
 
-# 25. Derive the Overshoot Budget
+## 25. Derive the Overshoot Budget
 
 Approximation should be a number, not a vague warning. Consider:
 
@@ -810,7 +812,7 @@ consequence determines whether the bound is acceptable.
 
 ---
 
-# 26. Weighted Requests Need Reservation Semantics
+## 26. Weighted Requests Need Reservation Semantics
 
 Not every request costs one token. Acme's search cost may depend on requested
 work:
@@ -842,7 +844,7 @@ concurrency and resource limits even when quota accounting is correct.
 
 ---
 
-# 27. Rate, Concurrency, and Queue Limits Work Together
+## 27. Rate, Concurrency, and Queue Limits Work Together
 
 At 10 requests/second:
 
@@ -872,7 +874,7 @@ synchronized retry storms at the reset boundary.
 
 ---
 
-# 28. Failure Policy Must Be Per Limit
+## 28. Failure Policy Must Be Per Limit
 
 When the rate-limit service times out, the gateway must choose deliberately.
 
@@ -901,7 +903,7 @@ Differentiate:
 
 ---
 
-# 29. Return a Useful Rejection
+## 29. Return a Useful Rejection
 
 HTTP defines status `429 Too Many Requests`. A response may include
 `Retry-After` with either a delay in seconds or an HTTP date.
@@ -926,7 +928,7 @@ key and caching policy are explicitly safe.
 
 ---
 
-# 30. Configuration Is Part of Correctness
+## 30. Configuration Is Part of Correctness
 
 Policy changes arrive while requests are in flight. A gateway may evaluate
 `plan=v7` while the global service has already moved to `v8`.
@@ -949,7 +951,7 @@ store failure because it produces plausible but inconsistent decisions.
 
 ---
 
-# 31. Observability Without Cardinality Explosion
+## 31. Observability Without Cardinality Explosion
 
 Track:
 
@@ -978,7 +980,7 @@ from becoming the outage it is meant to prevent.
 
 ---
 
-# 32. Test Time, Concurrency, and Failure
+## 32. Test Time, Concurrency, and Failure
 
 Use a controllable clock for algorithm tests. Avoid sleeping in unit tests.
 
@@ -1010,7 +1012,7 @@ behavior that dominates production.
 
 ---
 
-# 33. The Complete Acme Request
+## 33. The Complete Acme Request
 
 Now follow one search request costing three units:
 
@@ -1037,7 +1039,7 @@ cluster if requests become slow.
 
 ---
 
-# 34. Algorithm and Architecture Guide
+## 34. Algorithm and Architecture Guide
 
 | Requirement | Useful starting point |
 |---|---|
@@ -1072,7 +1074,7 @@ For any design, ask:
 
 ---
 
-# 35. Final Mental Model
+## 35. Final Mental Model
 
 The complete system separates several concerns:
 
@@ -1095,7 +1097,7 @@ boundary, distribution strategy, overshoot budget, and failure behavior.
 
 ---
 
-# References
+## References
 
 - [Redis rate-limiter documentation](https://redis.io/docs/latest/develop/use-cases/rate-limiter/)
 - [Redis algorithm comparison and examples](https://redis.io/learn/howtos/ratelimiting/)

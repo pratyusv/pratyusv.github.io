@@ -6,9 +6,11 @@ date: 2022-01-09 00:12:00-0400
 description: "A connected journey through ZooKeeper's namespace, sessions, watches, Zab write protocol, leader recovery, recipes, and fencing under failure."
 tags: [zookeeper, distributed-systems, coordination, consensus, zab, leader-election]
 categories: ['Distributed Systems Components']
+topic: "Coordination & Partitioning"
+list_title: "ZooKeeper"
 ---
 
-# 1. One Coordination Story
+## 1. One Coordination Story
 
 Imagine an online shop named **Orchard**. Its checkout service sends payment
 requests to a pool of workers. Workers come and go during deployments, so
@@ -47,7 +49,7 @@ token prevents the old controller from corrupting the ledger.
 That continuity matters. ZooKeeper is easiest to understand as a sequence of
 state transitions, not a list of APIs.
 
-## Why a Separate Coordination Service?
+### Why a Separate Coordination Service?
 
 Orchard could place membership in a database table and poll it. That immediately
 creates more questions: who removes a crashed worker, how quickly, under which
@@ -66,7 +68,7 @@ database.
 
 ---
 
-# 2. The Ensemble Behind the Story
+## 2. The Ensemble Behind the Story
 
 Orchard runs five ZooKeeper servers across separate failure domains:
 
@@ -86,7 +88,7 @@ the Orchard payment controller elected by application znodes. ZooKeeper may
 elect `Z2` as its protocol leader while Orchard elects `payments-3` as its
 business controller.
 
-## Voting Participants and Observers
+### Voting Participants and Observers
 
 A five-participant ensemble needs three votes for a quorum:
 
@@ -107,7 +109,7 @@ the voting quorum.
 
 ![Five voting participants, leader, followers, and an observer](/assets/img/zookeeper/ensemble-roles.svg)
 
-## Availability Is Majority Availability
+### Availability Is Majority Availability
 
 The ensemble does not continue accepting writes merely because some server is
 alive. A partition containing `Z1` and `Z2` has two of five votes and cannot
@@ -122,7 +124,7 @@ metadata.
 
 ---
 
-# 3. The Namespace Becomes the Shared Story
+## 3. The Namespace Becomes the Shared Story
 
 ZooKeeper exposes a hierarchical namespace. A znode can hold a byte array and
 also have children, so it resembles a file and directory at the same time.
@@ -150,7 +152,7 @@ document. Election znodes identify controller candidates.
 
 ![The connected Orchard znode namespace](/assets/img/zookeeper/namespace-tree.svg)
 
-## Persistent, Ephemeral, and Sequential
+### Persistent, Ephemeral, and Sequential
 
 The names describe lifecycle and naming behavior:
 
@@ -168,7 +170,7 @@ Properties can be combined. `payments-3` creates an
 Ephemeral znodes cannot have children. Their lifetime belongs to a session, not
 to a TCP socket, process ID, hostname, or application heartbeat timestamp.
 
-## Data and Stat Travel Together
+### Data and Stat Travel Together
 
 Reading a znode returns its data plus a `Stat` structure. Important fields
 include:
@@ -189,7 +191,7 @@ silently overwriting a concurrent change.
 A **zxid** orders transactions across the entire ZooKeeper history; a znode
 version counts changes to one znode. They answer different questions.
 
-## Keep Znodes Small
+### Keep Znodes Small
 
 ZooKeeper atomically reads or replaces an entire znode value. It is designed
 for coordination data measured in kilobytes, with a hard sanity limit below
@@ -201,7 +203,7 @@ meaningful lifetime.
 
 ---
 
-# 4. A Session Gives Membership a Lifetime
+## 4. A Session Gives Membership a Lifetime
 
 `payments-3` creates a ZooKeeper client with the ensemble address list and a
 requested session timeout. The library connects to one server and negotiates a
@@ -220,7 +222,7 @@ This distinction drives the worker story:
 
 ![Connection loss, session reconnect, and session expiration](/assets/img/zookeeper/session-lifecycle.svg)
 
-## Disconnected Is Not Expired
+### Disconnected Is Not Expired
 
 When connectivity is lost, the client enters `DISCONNECTED`. It cannot know
 whether the ensemble can still hear from the session through another delayed
@@ -243,7 +245,7 @@ Expiration causes a replicated state transition:
 The client may only learn that it expired when network connectivity returns.
 By then another Orchard worker may already be controller.
 
-## Timeout Is a Correctness–Recovery Tradeoff
+### Timeout Is a Correctness–Recovery Tradeoff
 
 A short timeout removes dead workers quickly but turns brief network stalls,
 GC pauses, and overloaded servers into session expiration. A long timeout
@@ -262,7 +264,7 @@ learn that the child list changed. That is the job of watches.
 
 ---
 
-# 5. Watches Turn Membership Into Discovery
+## 5. Watches Turn Membership Into Discovery
 
 At startup, a checkout instance calls `getChildren("/orchard/workers", watch)`.
 The response contains a snapshot of current child names and installs a child
@@ -279,7 +281,7 @@ local routing snapshot.
 
 ![Read, install watch, mutate, notify, and re-read](/assets/img/zookeeper/watch-cycle.svg)
 
-## Standard Watches Are One-Shot
+### Standard Watches Are One-Shot
 
 A standard watch fires once and is removed. The safe loop is therefore:
 
@@ -296,7 +298,7 @@ must converge to current state, not assume one event per mutation. ZooKeeper
 3.6 and later also support persistent and persistent-recursive watches, but
 notifications still indicate change; clients should derive truth from state.
 
-## C++: The Entire Discovery Loop
+### C++: The Entire Discovery Loop
 
 The application logic can remain compact when a client library wraps the raw
 callbacks:
@@ -322,7 +324,7 @@ recoverable failures, tolerate a child disappearing between `getChildren` and
 pattern is visible: notification leads to a new read, and the read replaces
 local state.
 
-## Watch Ordering and Gaps
+### Watch Ordering and Gaps
 
 ZooKeeper orders watch events with updates and asynchronous replies for a
 client. A client will receive the watch event before it observes the new data
@@ -344,17 +346,17 @@ order on every server. Zab supplies that order.
 
 ---
 
-# 6. One Registration Through Zab
+## 6. One Registration Through Zab
 
 Follow the registration of `payments-3`. The client happens to be connected to
 follower `Z4`, while `Z2` is leader.
 
-## Step 1: Forward to the Leader
+### Step 1: Forward to the Leader
 
 `Z4` accepts the create request and forwards the write toward `Z2`. Clients do
 not need to discover and connect directly to the ZooKeeper leader.
 
-## Step 2: Assign a zxid and Propose
+### Step 2: Assign a zxid and Propose
 
 The leader validates the request, chooses the sequential suffix, and assigns a
 zxid. A zxid is a 64-bit transaction identifier:
@@ -370,7 +372,7 @@ global transaction order.
 `Z2` broadcasts the proposal to followers. Zab pipelines proposals, so it can
 have several writes in flight while preserving FIFO proposal order.
 
-## Step 3: Persist and Acknowledge
+### Step 3: Persist and Acknowledge
 
 Participants append the proposal to their transaction logs before acknowledging.
 When the leader has acknowledgements from a voting quorum—including itself—it
@@ -379,7 +381,7 @@ can commit the proposal.
 In a five-node ensemble, three durable acknowledgements suffice. Observers do
 not count toward this quorum.
 
-## Step 4: Commit, Apply, Notify, Reply
+### Step 4: Commit, Apply, Notify, Reply
 
 The leader broadcasts the commit. Servers apply the create to their in-memory
 data tree in zxid order. The server holding the checkout watch can now enqueue
@@ -398,7 +400,7 @@ client -> connected server -> leader
        -> watch notification and client response
 ~~~
 
-## What the Acknowledgement Means
+### What the Acknowledgement Means
 
 A successful create means the write was committed in ZooKeeper's global order.
 It does not mean every follower has applied it at the exact response instant.
@@ -418,7 +420,7 @@ path and therefore have a different guarantee.
 
 ---
 
-# 7. Reads Are Fast Because They Are Local
+## 7. Reads Are Fast Because They Are Local
 
 Checkout is connected to `Z5`. When it reads `/orchard/workers`, `Z5` normally
 answers from its local data tree without asking a quorum and without forwarding
@@ -427,7 +429,7 @@ the read to `Z2`.
 That keeps read latency and throughput attractive for read-heavy coordination
 workloads. It also means `Z5` can briefly lag the newest committed transaction.
 
-## The Actual Consistency Contract
+### The Actual Consistency Contract
 
 ZooKeeper provides several connected guarantees:
 
@@ -442,7 +444,7 @@ servers have identical views at every wall-clock instant.
 
 ![A committed write and temporarily different client read views](/assets/img/zookeeper/read-consistency.svg)
 
-## Read-Your-Writes Without Global Freshness
+### Read-Your-Writes Without Global Freshness
 
 If one client successfully writes and then reads, ZooKeeper preserves that
 client's ordering as it moves between servers. That does not make an arbitrary
@@ -464,7 +466,7 @@ flight.
 
 ---
 
-# 8. Leader Failure and Zab Recovery
+## 8. Leader Failure and Zab Recovery
 
 Suppose leader `Z2` has assigned three zxids:
 
@@ -480,20 +482,20 @@ The ensemble must preserve `(7,42)` because a quorum accepted it. It must not
 accidentally commit `(7,43)` merely because one possible leader saw it. Before
 serving new writes, ZooKeeper enters leader election and synchronization.
 
-## Discovery and Election
+### Discovery and Election
 
 Peers exchange election state including epochs and zxids. The elected leader
 must have a history capable of containing every committed proposal. Quorum
 intersection ensures at least one voter from the old commit quorum participates
 in the new quorum.
 
-## Synchronization
+### Synchronization
 
 The prospective leader establishes a common prefix with followers. Depending
 on their state, learners may receive missing committed transactions, truncate
 uncommitted suffixes, or install a snapshot plus subsequent log entries.
 
-## New Epoch and Broadcast
+### New Epoch and Broadcast
 
 Only after a quorum synchronizes with the new leader does it become active. It
 uses a higher epoch—say 8—so new proposals cannot collide with zxids from the
@@ -516,7 +518,7 @@ application controller from the worker sessions.
 
 ---
 
-# 9. Application Leader Election Without a Herd
+## 9. Application Leader Election Without a Herd
 
 Each eligible payment worker creates an ephemeral sequential znode under
 `/orchard/election`:
@@ -529,14 +531,14 @@ candidate-0000000019  payments-9
 
 The smallest suffix wins, so `payments-3` becomes controller.
 
-## The Naive Watch
+### The Naive Watch
 
 Every candidate could watch the smallest znode. When it disappears, every
 candidate wakes, lists all children, sorts them, and attempts leadership. With
 thousands of candidates, one failure creates a traffic spike known as the
 **herd effect**.
 
-## Watch the Predecessor
+### Watch the Predecessor
 
 Instead, each non-leader watches only the candidate immediately before it:
 
@@ -553,7 +555,7 @@ fires.
 
 ![Ephemeral sequential election with predecessor watches](/assets/img/zookeeper/election-queue.svg)
 
-## The Correct Election Loop
+### The Correct Election Loop
 
 The recipe must handle races:
 
@@ -574,7 +576,7 @@ fencing.
 
 ---
 
-# 10. Election Is Not Fencing
+## 10. Election Is Not Fencing
 
 Now partition `payments-3` from ZooKeeper but not from the payment ledger.
 
@@ -593,7 +595,7 @@ into the ledger and pause an old process.
 
 ![A stale controller and a fenced external resource](/assets/img/zookeeper/fencing.svg)
 
-## Monotonic Fencing Tokens
+### Monotonic Fencing Tokens
 
 When a candidate becomes controller, it derives a monotonically increasing
 token from its ordered election record—for example the candidate creation zxid
@@ -619,7 +621,7 @@ the **external resource validates the token atomically with the mutation**.
 The new controller should establish its token at the protected resource before
 performing work. A token checked only in application memory is not fencing.
 
-## Disconnection Policy Still Matters
+### Disconnection Policy Still Matters
 
 On `DISCONNECTED`, the old controller should stop starting new work as quickly
 as practical. Fencing is the final correctness boundary for work already in
@@ -632,11 +634,11 @@ damaged after pauses or partitions.
 
 ---
 
-# 11. Other Recipes Reuse the Same Primitives
+## 11. Other Recipes Reuse the Same Primitives
 
 The story has already built the pieces used by most ZooKeeper recipes.
 
-## Dynamic Configuration
+### Dynamic Configuration
 
 Checkout reads `/orchard/config/checkout-routing` with its version and a watch.
 An administrator updates it conditionally:
@@ -649,7 +651,7 @@ Zab commits version 9. The data watch fires. Checkout re-reads and atomically
 replaces its local configuration snapshot. If another administrator already
 created version 9, the stale update fails rather than overwriting it.
 
-## Exclusive Lock
+### Exclusive Lock
 
 Lock contenders create ephemeral sequential children. The smallest child owns
 the lock; others watch their predecessors. This is the election recipe with a
@@ -660,7 +662,7 @@ lost, blindly retrying creates two lock nodes. A GUID lets the client recover
 its original node. A session expiration means the contender must start over,
 not resume as if it still owned the lock.
 
-## Atomic Multi-Operation
+### Atomic Multi-Operation
 
 ZooKeeper's `multi` groups several checks and mutations into one atomic
 transaction. Orchard could check a configuration version, update a pointer, and
@@ -670,7 +672,7 @@ This is atomicity inside the ZooKeeper namespace. It is not a transaction that
 atomically spans ZooKeeper and the external ledger. Cross-system workflows
 still need idempotency, fencing, or a protocol designed for both systems.
 
-## ACLs Are Part of Coordination Correctness
+### ACLs Are Part of Coordination Correctness
 
 Orchard should not leave the namespace world-writable. ZooKeeper ACLs control
 create, delete, read, write, and administrative permissions. Workers may create
@@ -685,46 +687,46 @@ Authentication and TLS protect different boundaries:
 
 ---
 
-# 12. Failure Scenarios in the Running Story
+## 12. Failure Scenarios in the Running Story
 
-## A Client Loses One Server
+### A Client Loses One Server
 
 The library reconnects the same session to another server. Ephemeral nodes and
 watches remain logically associated with the session. The application treats
 the interval as disconnected and refreshes state after reconnecting.
 
-## A Client Is Partitioned Past Its Timeout
+### A Client Is Partitioned Past Its Timeout
 
 The ensemble expires the session and deletes its ephemerals. The client cannot
 resurrect that session. It creates a new session, re-registers, reinstalls
 watches, and re-enters elections as a new candidate.
 
-## The ZooKeeper Leader Fails
+### The ZooKeeper Leader Fails
 
 Followers stop processing new writes, elect a new leader, reconcile committed
 history, establish a new epoch, and resume. Reads from connected servers may
 continue only within the behavior of the current server state and connection;
 applications must handle disconnection and retryable errors.
 
-## A Minority of the Ensemble Is Isolated
+### A Minority of the Ensemble Is Isolated
 
 It cannot elect an active leader or commit writes. Clients connected there are
 redirected by reconnection behavior or become disconnected. The majority side
 continues.
 
-## A Write Response Is Lost
+### A Write Response Is Lost
 
 The result is unknown. Retrying `setData` with the same expected version is
 often naturally detectable. Retrying an unconditional or sequential create may
 duplicate state. Each operation needs a recovery rule.
 
-## A Follower Is Slow
+### A Follower Is Slow
 
 The leader does not need every follower to commit, but disk or network latency
 on enough voting participants raises write latency or loses quorum. Slow
 servers can also accumulate synchronization work and serve staler local reads.
 
-## The Old Orchard Controller Keeps Running
+### The Old Orchard Controller Keeps Running
 
 Session expiration and election choose a new controller, but only the ledger's
 fencing-token check rejects the old controller's delayed mutation.
@@ -733,26 +735,26 @@ fencing-token check rejects the old controller's delayed mutation.
 
 ---
 
-# 13. Persistence and Recovery
+## 13. Persistence and Recovery
 
 Every voting server maintains a transaction log and periodic snapshots of the
 in-memory data tree.
 
-## Transaction Log
+### Transaction Log
 
 Zab acknowledgements depend on durable proposal logging. Sequential disk
 latency therefore sits directly on the write path. ZooKeeper should not share a
 busy data disk with compaction-heavy databases, log aggregation, or other
 unpredictable I/O workloads.
 
-## Snapshots
+### Snapshots
 
 Snapshots bound recovery work by capturing the data tree. ZooKeeper snapshots
 are paired with subsequent transaction-log replay to reconstruct committed
 state. Old snapshots and logs require retention and purge configuration; an
 unbounded data directory eventually becomes its own outage.
 
-## Restart and Catch-Up
+### Restart and Catch-Up
 
 A restarted follower loads a snapshot, replays transactions, then synchronizes
 with the leader before participating normally. Depending on how far it lags,
@@ -760,7 +762,7 @@ catch-up may send a transaction diff or a larger snapshot.
 
 ![Transaction log, snapshots, restart, and leader catch-up](/assets/img/zookeeper/storage-recovery.svg)
 
-## Ensemble Metadata Is Small but Critical
+### Ensemble Metadata Is Small but Critical
 
 Because ZooKeeper state is small, operators sometimes under-plan its storage.
 The bytes may be modest, but their latency and durability decide whether every
@@ -769,9 +771,9 @@ more important than raw capacity.
 
 ---
 
-# 14. Operating the Ensemble
+## 14. Operating the Ensemble
 
-## Placement
+### Placement
 
 Place voting participants across independent machines and failure domains.
 Five servers behind one switch or on one storage host are not five meaningful
@@ -779,13 +781,13 @@ failure domains. Keep quorum latency within the write-latency objective; a
 geographically stretched voting ensemble pays WAN latency on coordination
 writes and leader recovery.
 
-## Session Capacity
+### Session Capacity
 
 Every connected client creates server-side connection and watch state. Avoid
 one ZooKeeper session per application request. Long-lived service processes
 should reuse managed clients, and applications should control watch cardinality.
 
-## Signals That Tell the Story
+### Signals That Tell the Story
 
 Monitor:
 
@@ -804,7 +806,7 @@ Useful health endpoints should be restricted and allow-listed. ZooKeeper's
 administrative commands expose sensitive operational state and are not a public
 application interface.
 
-## Test the Failure Path
+### Test the Failure Path
 
 Orchard should rehearse:
 
@@ -822,7 +824,7 @@ application recovery.
 
 ---
 
-# 15. The Whole Story, End to End
+## 15. The Whole Story, End to End
 
 The pieces now form one causal chain:
 
@@ -859,7 +861,7 @@ No single primitive solved the whole problem:
 
 ---
 
-# 16. What ZooKeeper Guarantees—and What It Does Not
+## 16. What ZooKeeper Guarantees—and What It Does Not
 
 ZooKeeper provides:
 
@@ -891,7 +893,7 @@ or placing large/high-volume application data in the coordination plane.
 
 ---
 
-# 17. Conclusion
+## 17. Conclusion
 
 ZooKeeper turns a replicated ordered namespace into a coordination vocabulary.
 Zab orders writes. Znodes give those writes names and versions. Sessions give
@@ -919,7 +921,7 @@ it before from continuing to cause side effects.
 
 ---
 
-# References
+## References
 
 1. [Apache ZooKeeper 3.9 Programmer's Guide](https://zookeeper.apache.org/doc/current/zookeeperProgrammers.html)
 2. [Apache ZooKeeper Internals: atomic broadcast and consistency](https://zookeeper.apache.org/doc/current/zookeeperInternals.html)

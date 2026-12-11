@@ -5,6 +5,7 @@ title: Topological Sort and SCC
 date: 2026-02-26 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, topo-sort, scc]
+topic: "Graphs & Trees"
 ---
 
 ## Kahn's Topological Sort (BFS)

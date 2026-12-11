@@ -6,6 +6,7 @@ date: 2026-02-28 10:00:00-0000
 last_modified_at: 2026-08-01 00:00:00-0000
 categories: C++
 tags: [cpp, algorithms, monotonic-stack, monotonic-queue]
+topic: "Arrays, Windows & Stacks"
 ---
 
 ## Monotonic Stack: Next Greater Element

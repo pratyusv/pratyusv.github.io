@@ -6,9 +6,10 @@ date: 2026-08-17 04:00:00+0100
 description: "A connected worker-handoff story explaining distributed locks, leases, fencing tokens, sessions, ZooKeeper and etcd recipes, Redis trade-offs, and failure-safe resource access."
 tags: [distributed-locks, leases, fencing-tokens, zookeeper, etcd, redis, leader-election, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Coordination & Partitioning"
 ---
 
-# 1. One Report, Two Workers
+## 1. One Report, Two Workers
 
 At 09:00, worker `W1` acquires ownership of monthly report `report/2026-07`.
 It will read several files, calculate the result, and replace the published
@@ -43,7 +44,7 @@ store reject stale owners with a fencing token.
 
 ---
 
-# 2. A Distributed Lock Is Not a Remote Mutex
+## 2. A Distributed Lock Is Not a Remote Mutex
 
 A process-local mutex lives in one failure domain. The operating system knows
 which thread owns it, and a stopped process loses access to the protected
@@ -75,11 +76,11 @@ Leaving out the third role is the most common design error.
 
 ---
 
-# 3. State the Properties Before Choosing a Tool
+## 3. State the Properties Before Choosing a Tool
 
 The phrase "distributed lock" hides several different requirements.
 
-## Safety
+### Safety
 
 For report publication, the critical invariant is:
 
@@ -92,13 +93,13 @@ This is stronger and more useful than "only one worker believes it holds the
 lock." Beliefs can overlap during pauses. Accepted mutations must not move
 backward.
 
-## Liveness
+### Liveness
 
 If a holder crashes, another healthy worker should eventually acquire the
 resource. Liveness normally needs timeouts, failure detectors, or explicit
 administrative recovery.
 
-## Additional Policy
+### Additional Policy
 
 A system may also require:
 
@@ -119,7 +120,7 @@ system regain liveness without trusting the old holder to stay silent.
 
 ---
 
-# 4. The First Lock Has No Failure Recovery
+## 4. The First Lock Has No Failure Recovery
 
 Suppose a transactional database stores one lock row:
 
@@ -156,7 +157,7 @@ report never runs again.
 
 ---
 
-# 5. A Lease Makes Ownership Temporary
+## 5. A Lease Makes Ownership Temporary
 
 A **lease** is ownership valid for a bounded interval according to the
 authority that grants it. Add an expiry and an ownership generation:
@@ -185,7 +186,7 @@ lock service: L-81 is no longer current
 It is not a remote interrupt delivered to every thread, device, database, and
 packet that `W1` may have touched.
 
-## TTL Selection
+### TTL Selection
 
 Let:
 
@@ -209,7 +210,7 @@ false expiry more likely; a longer TTL tolerates disruption but delays recovery.
 
 ---
 
-# 6. The Paused-Client Failure
+## 6. The Paused-Client Failure
 
 Now replay the opening incident precisely:
 
@@ -241,7 +242,7 @@ ownership.
 
 ---
 
-# 7. Fencing Tokens Turn Ownership Into an Order
+## 7. Fencing Tokens Turn Ownership Into an Order
 
 Every successful acquisition receives a token greater than every token issued
 for the same protected domain:
@@ -271,7 +272,7 @@ Tokens need not be wall-clock timestamps. They need a total order consistent
 with ownership grants. Consensus log indexes, database sequences, ZooKeeper
 transaction IDs, and etcd revisions can provide such an order.
 
-## Where the Check Must Happen
+### Where the Check Must Happen
 
 The comparison and protected mutation must share one atomic boundary:
 
@@ -310,7 +311,7 @@ the resource can legally accept 41; once it accepts or establishes 42, it must
 never accept 41 again. Fencing orders effects—it does not synchronize the
 resource's clock with lease expiry.
 
-## Token Scope
+### Token Scope
 
 A token must be monotonic over every pair of owners that can conflict at the
 same resource. A global consensus revision is sufficient but may expose more
@@ -322,7 +323,7 @@ credential, or undo an external effect that already committed.
 
 ---
 
-# 8. A Small Fenced Resource Interface
+## 8. A Small Fenced Resource Interface
 
 The application code should make the token impossible to forget:
 
@@ -356,7 +357,7 @@ still need its own application invariants.
 
 ---
 
-# 9. Acquisition, Renewal, Work, and Release
+## 9. Acquisition, Renewal, Work, and Release
 
 A robust client follows an explicit state machine:
 
@@ -368,7 +369,7 @@ IDLE -> ACQUIRING -> HELD -> SUSPECT -> LOST
 
 ![The client stops new work before declaring a lease lost](/assets/img/distributed-locks/client-state-machine.svg)
 
-## Acquire
+### Acquire
 
 Acquisition returns one indivisible result:
 
@@ -379,7 +380,7 @@ lease identity + ownership token + observed TTL
 The caller must not fabricate a token in a second, unrelated request. Otherwise
 two clients can disagree about which token belongs to which acquisition.
 
-## Renew
+### Renew
 
 Renew only the exact lease identity returned by acquisition. Schedule renewal
 well before expiry and track the last acknowledgement from the authority.
@@ -391,14 +392,14 @@ be cancelled.
 
 ![Renewal margin separates work admission from final expiry](/assets/img/distributed-locks/renewal-window.svg)
 
-## Release
+### Release
 
 Release must compare the lease identity, not just the resource name. It is an
 optimization for fast handoff, not the sole cleanup mechanism. If the release
 reply is lost, the client should not assume either success or failure; expiry
 will eventually remove the claim.
 
-## Work
+### Work
 
 Every externally visible operation includes the fence. Stopping on loss reduces
 conflicts and wasted work. Resource-side validation provides the final safety
@@ -406,7 +407,7 @@ boundary for work already running.
 
 ---
 
-# 10. Every RPC Can Have an Uncertain Outcome
+## 10. Every RPC Can Have an Uncertain Outcome
 
 Consider acquisition:
 
@@ -437,7 +438,7 @@ Never let an old release delete a newer lease.
 
 ---
 
-# 11. The Coordination Service Needs Consensus
+## 11. The Coordination Service Needs Consensus
 
 If two lock-service replicas can independently grant the same resource during a
 partition, the client protocol cannot restore one global order. Correctness-
@@ -462,7 +463,7 @@ tokens ordered. The object store must still enforce that order.
 
 ---
 
-# 12. ZooKeeper: Ephemeral Sequential Contenders
+## 12. ZooKeeper: Ephemeral Sequential Contenders
 
 For lock root `/locks/report-2026-07`, each contender creates an **ephemeral
 sequential** child:
@@ -495,7 +496,7 @@ develops sessions, watches, Zab, and the election recipe in more detail.
 
 ---
 
-# 13. etcd: Lease-Bound Keys and Transactions
+## 13. etcd: Lease-Bound Keys and Transactions
 
 etcd combines several useful primitives:
 
@@ -528,7 +529,7 @@ protected scope.
 
 ---
 
-# 14. A Transactional Database Can Host a Lease
+## 14. A Transactional Database Can Host a Lease
 
 When all contenders already depend on one strongly consistent database, a
 separate coordination service may be unnecessary. One possible row is:
@@ -567,7 +568,7 @@ integrating the work-state update.
 
 ---
 
-# 15. Redis: Compare Identity on Release and Renewal
+## 15. Redis: Compare Identity on Release and Renewal
 
 A common single-Redis lease acquires a key only when absent and attaches a TTL:
 
@@ -599,7 +600,7 @@ coordination with a stronger resource-side concurrency mechanism.
 
 ---
 
-# 16. What the Redlock Debate Is Really About
+## 16. What the Redlock Debate Is Really About
 
 Redlock attempts to acquire the same named lease with a unique value from a
 majority of independent Redis masters within the lease-validity window. Its
@@ -634,7 +635,7 @@ of the algorithm alone.
 
 ---
 
-# 17. Leader Election Is a Long-Lived Lease
+## 17. Leader Election Is a Long-Lived Lease
 
 Leader election and distributed locking use the same ownership mechanics but
 serve different shapes of work.
@@ -657,12 +658,12 @@ safety mechanism for a pause or delayed request.
 
 ---
 
-# 18. Sometimes the Lock Is the Wrong Abstraction
+## 18. Sometimes the Lock Is the Wrong Abstraction
 
 Before introducing a lock service, ask whether the invariant can move into the
 resource that owns the data.
 
-## Prefer a Unique Constraint for Deduplication
+### Prefer a Unique Constraint for Deduplication
 
 ~~~sql
 INSERT INTO report_runs(report_id, period, status)
@@ -673,7 +674,7 @@ ON CONFLICT (report_id, period) DO NOTHING;
 The unique key directly encodes "one logical run." It survives retries without
 depending on a lease lasting for the whole computation.
 
-## Prefer Compare-and-Swap for State Transitions
+### Prefer Compare-and-Swap for State Transitions
 
 ~~~sql
 UPDATE jobs
@@ -684,13 +685,13 @@ WHERE id = :id AND state = 'READY';
 The row is both the work item and arbitration point. There is no gap between
 acquiring a separate lock and changing the resource.
 
-## Prefer Partition Ownership for Stream Work
+### Prefer Partition Ownership for Stream Work
 
 A broker consumer group can assign each partition to one member and attach a
 generation to commits. This is a specialized leased-ownership protocol rather
 than a lock around every message.
 
-## Prefer Idempotency for Repeatable Effects
+### Prefer Idempotency for Repeatable Effects
 
 If operation `publish(report_id, content_hash)` is idempotent, duplicate workers
 may waste computation without corrupting state. A best-effort lock can then be
@@ -703,7 +704,7 @@ data changes.
 
 ---
 
-# 19. Granularity, Contention, and Fairness
+## 19. Granularity, Contention, and Fairness
 
 One global lock is easy to reason about and terrible for concurrency. One lock
 per record can overwhelm the coordination service.
@@ -737,7 +738,7 @@ by resource class.
 
 ---
 
-# 20. Failure Matrix
+## 20. Failure Matrix
 
 The system is easier to review when each failure has an explicit response.
 
@@ -760,9 +761,9 @@ Notice that many rows are not solved by "set a longer TTL."
 
 ---
 
-# 21. Operational Design
+## 21. Operational Design
 
-## Metrics
+### Metrics
 
 Track at least:
 
@@ -781,19 +782,19 @@ A rising count of rejected stale tokens is evidence that fencing is working,
 but also that pauses, network delays, or client shutdown behavior need
 investigation.
 
-## Timeouts
+### Timeouts
 
 Bound acquisition waits and work admission. A request that cannot acquire a
 lock before its caller's deadline should leave the queue cleanly. Renewal
 timeouts must be shorter than the remaining safe-work margin.
 
-## Overload
+### Overload
 
 Do not allow unlimited waiters, watches, or retry loops. A hot resource can turn
 one application bottleneck into a coordination-service outage. Apply per-key
 limits, admission control, and backoff.
 
-## Security
+### Security
 
 Authorize clients by lock namespace and protected operation. Treat lease IDs as
 identifiers, not bearer authorization. Audit forced unlocks and epoch resets;
@@ -801,7 +802,7 @@ they can bypass normal ownership history.
 
 ---
 
-# 22. Test the Uncomfortable Interleavings
+## 22. Test the Uncomfortable Interleavings
 
 Happy-path tests prove very little. A useful test harness can pause processes
 and delay individual messages.
@@ -826,7 +827,7 @@ that ends after "W2 acquired" has not tested fencing.
 
 ---
 
-# 23. The Complete Report Handoff
+## 23. The Complete Report Handoff
 
 Return to `report/2026-07` with the full design:
 
@@ -851,7 +852,7 @@ three behaviors were necessary.
 
 ---
 
-# 24. Decision Guide
+## 24. Decision Guide
 
 | Situation | Default mechanism |
 |---|---|
@@ -881,7 +882,7 @@ When evaluating any implementation, ask:
 
 ---
 
-# 25. Final Mental Model
+## 25. Final Mental Model
 
 The mechanisms now fit together:
 
@@ -903,7 +904,7 @@ whose safety boundary extends all the way to the resource being protected.
 
 ---
 
-# References
+## References
 
 - [Apache ZooKeeper Recipes and Solutions](https://zookeeper.apache.org/doc/current/recipes.html)
 - [etcd v3.6 API overview](https://etcd.io/docs/v3.6/learning/api/)

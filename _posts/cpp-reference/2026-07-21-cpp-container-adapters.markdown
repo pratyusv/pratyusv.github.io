@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, stl, containers, queue, stack, priority-queue]
+topic: "Containers & Iterators"
 ---
 
 ## Overview

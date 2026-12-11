@@ -6,6 +6,7 @@ date: 2026-08-30 00:00:00-0000
 description: "A system-design guide to CRDTs: replicas, logical clocks, operation-based and state-based synchronization, sequence CRDTs, offline edits, metadata, compaction, authorization, and production tradeoffs."
 categories: ['System Design']
 tags: [system-design, crdt, distributed-systems, collaborative-editing, eventual-consistency]
+list_title: "CRDT Systems"
 ---
 
 ## 1. Why CRDTs Exist

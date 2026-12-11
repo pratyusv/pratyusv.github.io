@@ -5,6 +5,7 @@ title: Top N Tickers by Traded Volume
 date: 2026-03-20 11:00:00-0000
 categories: C++
 tags: [cpp, algorithms, hashmap, ordered-set, heap, trading]
+topic: "Caches, Ranking & Scheduling"
 ---
 
 ## Problem

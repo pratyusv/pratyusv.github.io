@@ -5,6 +5,7 @@ title: Max Area of Island
 date: 2026-08-01 11:00:00-0000
 categories: C++
 tags: [cpp, algorithms, graph, dfs, grid, interview]
+topic: "Graphs & Trees"
 ---
 
 ## Problem

@@ -5,6 +5,7 @@ title: LRU Cache
 date: 2026-03-20 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, cache, lru, hashmap, linked-list]
+topic: "Caches, Ranking & Scheduling"
 ---
 
 ## Problem

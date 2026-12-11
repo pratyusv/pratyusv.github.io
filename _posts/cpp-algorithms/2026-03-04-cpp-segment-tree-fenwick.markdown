@@ -5,6 +5,7 @@ title: Segment Tree and Fenwick Tree
 date: 2026-03-04 10:00:00-0000
 categories: C++
 tags: [cpp, algorithms, segment-tree, fenwick-tree]
+topic: "Geometry & Range Queries"
 ---
 
 ## Fenwick Tree (Binary Indexed Tree)

@@ -6,9 +6,11 @@ date: 2026-08-17 03:00:00+0100
 description: "A connected checkout story explaining atomic commit, replicated 2PC coordinators, uncertain outcomes, recoverable saga orchestration, outbox, inbox deduplication, and recovery."
 tags: [distributed-transactions, two-phase-commit, sagas, outbox, idempotency, databases, distributed-systems]
 categories: ['Distributed Systems Components']
+topic: "Coordination & Partitioning"
+list_title: "Distributed Transactions"
 ---
 
-# 1. One Checkout Across Three Services
+## 1. One Checkout Across Three Services
 
 Customer `C7` submits checkout request `chk-9f2` for order `ord-742`:
 
@@ -50,7 +52,7 @@ deduplication, uncertain client outcomes, and reconciliation.
 
 ---
 
-# 2. A Local Transaction Has One Commit Boundary
+## 2. A Local Transaction Has One Commit Boundary
 
 Inside one database, `BEGIN` and `COMMIT` give the storage engine one authority
 over logging, locks, visibility, and recovery:
@@ -80,7 +82,7 @@ A distributed transaction must therefore answer:
 
 ---
 
-# 3. The Double-Write Problem Appears Immediately
+## 3. The Double-Write Problem Appears Immediately
 
 Suppose checkout first commits the order and then publishes `OrderCreated`:
 
@@ -104,7 +106,7 @@ actions must represent one business outcome despite partial completion.
 
 ---
 
-# 4. First State the Invariants
+## 4. First State the Invariants
 
 Before selecting a protocol, define what must never be observed:
 
@@ -128,12 +130,12 @@ explicit intermediate states and compensation.
 
 ---
 
-# 5. Two-Phase Commit Creates One Global Decision
+## 5. Two-Phase Commit Creates One Global Decision
 
 2PC has one **coordinator** and several **participants**. Each participant owns
 a local transaction. The coordinator uses transaction ID `tx-742`.
 
-## Phase 1: Prepare
+### Phase 1: Prepare
 
 The coordinator sends `PREPARE(tx-742)` to OrderDB, InventoryDB, and PaymentDB.
 Each participant:
@@ -144,7 +146,7 @@ Each participant:
 4. promises not to abort unilaterally;
 5. replies `YES`—or records abort and replies `NO`.
 
-## Phase 2: Decide
+### Phase 2: Decide
 
 If every vote is `YES`, the coordinator durably records `COMMIT tx-742` before
 sending `COMMIT` to participants. If any vote is `NO`, it records and sends
@@ -157,7 +159,7 @@ receive it at different times, but they must converge on that one outcome.
 
 ---
 
-# 6. Prepared Means Durable but Not Yet Visible
+## 6. Prepared Means Durable but Not Yet Visible
 
 After voting `YES`, InventoryDB has crossed an important boundary:
 
@@ -183,7 +185,7 @@ dangerous.
 
 ---
 
-# 7. Any `NO` Vote Aborts Everyone
+## 7. Any `NO` Vote Aborts Everyone
 
 Assume PaymentDB rejects the card during prepare:
 
@@ -205,7 +207,7 @@ yes and the commit decision is durable, timeout cannot change that decision.
 
 ---
 
-# 8. Coordinator Failure Exposes 2PC's Blocking Point
+## 8. Coordinator Failure Exposes 2PC's Blocking Point
 
 Now all three participants vote `YES`, but the coordinator crashes before any
 participant receives a decision.
@@ -233,7 +235,7 @@ of a participant that knows only its own `YES` vote.
 
 ---
 
-# 9. Replicate the Coordinator Without Creating Two Deciders
+## 9. Replicate the Coordinator Without Creating Two Deciders
 
 “Replicate coordinator state” needs a concrete authority model. Running three
 coordinator processes that write independent logs would be worse than running
@@ -266,7 +268,7 @@ transaction ID makes repeated delivery idempotent. A participant must never
 infer a new outcome merely because a different coordinator replica contacted
 it.
 
-## 9.1 Coordinator Failover Is Deterministic Log Recovery
+### 9.1 Coordinator Failover Is Deterministic Log Recovery
 
 ![Coordinator failover chooses recovery from the last committed record](/assets/img/distributed-transactions/coordinator-failover.svg)
 
@@ -295,7 +297,7 @@ decider per transaction.
 
 ---
 
-# 10. Recovery Is a Log-Interpretation Algorithm
+## 10. Recovery Is a Log-Interpretation Algorithm
 
 After restart, each role consults durable state:
 
@@ -319,7 +321,7 @@ outcome or a higher-level retention rule safely takes over.
 
 ---
 
-# 11. Atomic Commit Is Not Distributed Isolation
+## 11. Atomic Commit Is Not Distributed Isolation
 
 2PC decides **commit versus abort**. It does not by itself determine how two
 concurrent distributed transactions interleave.
@@ -338,7 +340,7 @@ serializable execution merely from the presence of two phases in 2PC.
 
 ---
 
-# 12. 2PC Is Not Consensus
+## 12. 2PC Is Not Consensus
 
 The protocols solve related but different problems:
 
@@ -363,7 +365,7 @@ protocol still connects them.
 
 ---
 
-# 13. The Client Timeout Has an Unknown Outcome
+## 13. The Client Timeout Has an Unknown Outcome
 
 The coordinator records commit and every participant applies it, but the HTTP
 response to `C7` is lost. The client sees a timeout.
@@ -389,7 +391,7 @@ result for `chk-9f2` or reports that it remains in progress.
 
 ---
 
-# 14. Idempotency Is a Durable State Machine
+## 14. Idempotency Is a Durable State Machine
 
 An idempotency table should scope the key and bind it to the request:
 
@@ -427,7 +429,7 @@ Deleting it early turns an old retry into a new business operation.
 
 ---
 
-# 15. When Holding Distributed Locks Is Too Expensive
+## 15. When Holding Distributed Locks Is Too Expensive
 
 2PC works well when participants support preparation, transactions are short,
 the coordinator is reliable, and atomic visibility is worth reduced
@@ -446,7 +448,7 @@ For those workflows, a saga makes partial progress explicit.
 
 ---
 
-# 16. A Saga Is a Sequence of Local Transactions
+## 16. A Saga Is a Sequence of Local Transactions
 
 Atlas redesigns checkout as:
 
@@ -469,7 +471,7 @@ idempotent steps, durable messaging, retry, and compensating transactions.
 
 ---
 
-# 17. Compensation Is a New Business Action, Not Time Travel
+## 17. Compensation Is a New Business Action, Not Time Travel
 
 If payment authorization fails after inventory reservation, the saga runs:
 
@@ -496,7 +498,7 @@ pivot.
 
 ---
 
-# 18. Orchestration and Choreography Move Control Differently
+## 18. Orchestration and Choreography Move Control Differently
 
 An **orchestrator** durably records saga state and commands each step. The path
 is easy to inspect, retry, and compensate, but the orchestrator becomes an
@@ -513,7 +515,7 @@ Choreography does not remove coordination; it encodes coordination in events,
 consumer state, and contracts. For a workflow with many branches, deadlines,
 and compensations, explicit orchestration is usually easier to operate.
 
-## 18.1 The Saga Orchestrator Must Also Survive Failure
+### 18.1 The Saga Orchestrator Must Also Survive Failure
 
 Do not keep the workflow cursor only in one orchestrator process. Run several
 workers over a replicated workflow store. A worker claims `ord-742` using a
@@ -539,7 +541,7 @@ outbox state become the recovery history.
 
 ---
 
-# 19. Sagas Have Concurrency Anomalies
+## 19. Sagas Have Concurrency Anomalies
 
 While `ord-742` is pending, another workflow can observe or modify the same
 inventory. Compensation can overwrite a newer state if it assumes nothing
@@ -562,7 +564,7 @@ blindly add one unit to a counter. Identity makes reversal precise.
 
 ---
 
-# 20. The Transactional Outbox Closes the Database/Message Gap
+## 20. The Transactional Outbox Closes the Database/Message Gap
 
 When OrderDB creates the pending order, it inserts the event in the same local
 transaction:
@@ -586,7 +588,7 @@ itself guarantee one broker delivery.
 
 ---
 
-# 21. The Outbox Relay Can Publish Twice
+## 21. The Outbox Relay Can Publish Twice
 
 The relay publishes `evt-901`, the broker accepts it, and the relay crashes
 before recording progress. After restart it publishes `evt-901` again.
@@ -603,7 +605,7 @@ does not create a total order across every order.
 
 ---
 
-# 22. An Inbox Makes Consumer Effects Idempotent
+## 22. An Inbox Makes Consumer Effects Idempotent
 
 Inventory consumes `evt-901` in one local transaction:
 
@@ -628,7 +630,7 @@ Deleting inbox history while old messages can return re-enables duplicates.
 
 ---
 
-# 23. Exactly Once Always Has a Boundary
+## 23. Exactly Once Always Has a Boundary
 
 A broker may provide exactly-once processing for records inside its own
 transactional domain. That does not automatically include:
@@ -655,7 +657,7 @@ The claim must name its scope, retention, and failure assumptions.
 
 ---
 
-# 24. Reconciliation Repairs What Protocols Cannot Prove
+## 24. Reconciliation Repairs What Protocols Cannot Prove
 
 Some outcomes remain ambiguous. Payment may accept authorization `pay-88` while
 its response is lost. The saga must not immediately issue a second authorization.
@@ -679,7 +681,7 @@ for dependencies that cannot join the same atomic boundary.
 
 ---
 
-# 25. Choosing the Transaction Model
+## 25. Choosing the Transaction Model
 
 | Requirement | Prefer |
 |---|---|
@@ -697,7 +699,7 @@ idempotency key for client uncertainty. Consensus can replicate the coordinator.
 
 ---
 
-# 26. Capacity and Operational Signals
+## 26. Capacity and Operational Signals
 
 For 2PC, monitor:
 
@@ -734,65 +736,65 @@ prepared work from 100 to 10,000 transactions—along with locks and log state.
 
 ---
 
-# 27. Failure Scenarios
+## 27. Failure Scenarios
 
-## Participant Crashes Before `YES`
+### Participant Crashes Before `YES`
 
 It has made no durable promise. The coordinator can abort after timeout.
 
-## Participant Crashes After `YES`
+### Participant Crashes After `YES`
 
 It recovers `PREPARED`, asks for the decision, and blocks if no decision source
 is available. It must not guess.
 
-## Coordinator Crashes After Durable Commit
+### Coordinator Crashes After Durable Commit
 
 Recovery reads `COMMIT` and resends it. A participant that did not receive the
 first message eventually commits.
 
-## Coordinator Loses Quorum
+### Coordinator Loses Quorum
 
 No replica may choose a new decision. Prepared participants remain blocked
 until the committed decision history is available again.
 
-## Old Coordinator Leader Returns
+### Old Coordinator Leader Returns
 
 Its term is stale, so the decision log and participants reject new commands
 from it. It cannot create a second outcome for `tx-742`.
 
-## Client Retries After a Lost Reply
+### Client Retries After a Lost Reply
 
 `chk-9f2` returns the stored result for `ord-742`. A different payload with that
 key is rejected.
 
-## Saga Command Is Delivered Twice
+### Saga Command Is Delivered Twice
 
 The participant deduplicates command/event ID or applies a transition that is
 idempotent from current state.
 
-## Saga Worker Fails After Sending a Command
+### Saga Worker Fails After Sending a Command
 
 A replacement claims the durable workflow version and retries the same step ID
 or queries its outcome. The participant deduplicates the repeated command.
 
-## Compensation Fails
+### Compensation Fails
 
 The saga remains in `COMPENSATING`, retries with backoff, and escalates after a
 bounded policy. It must not report fully cancelled while stock remains reserved.
 
-## Relay Publishes and Crashes
+### Relay Publishes and Crashes
 
 The message is published again; the consumer's inbox prevents a second local
 effect.
 
-## Payment Outcome Is Unknown
+### Payment Outcome Is Unknown
 
 Query by provider idempotency key and reconcile. Do not turn timeout into a
 second charge or assume rollback.
 
 ---
 
-# 28. The Whole Checkout, End to End
+## 28. The Whole Checkout, End to End
 
 Atlas chooses a saga because payment cannot join database 2PC:
 
@@ -827,7 +829,7 @@ Atlas chooses a saga because payment cannot join database 2PC:
 
 ---
 
-# 29. What These Mechanisms Guarantee
+## 29. What These Mechanisms Guarantee
 
 Classical 2PC can provide atomic commit when participants obey durable prepare
 and the decision is eventually recoverable. It does not automatically provide
@@ -848,7 +850,7 @@ without qualification.
 
 ---
 
-# 30. Conclusion
+## 30. Conclusion
 
 Distributed transactions are not one protocol. They are a set of answers to
 where atomicity must end and how uncertainty crosses that boundary.
@@ -880,7 +882,7 @@ partial failure leaves durable evidence and a safe next action.
 
 ---
 
-# References
+## References
 
 1. [Gray and Lamport — Consensus on Transaction Commit](https://www.microsoft.com/en-us/research/publication/consensus-on-transaction-commit/)
 2. [Garcia-Molina and Salem — Sagas](https://dl.acm.org/doi/10.1145/38713.38742)

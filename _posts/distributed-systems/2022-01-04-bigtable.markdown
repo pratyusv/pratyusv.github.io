@@ -6,11 +6,13 @@ date: 2022-01-04 00:12:00-0400
 description: "A connected walkthrough of the original Bigtable design: its sparse data model, tablet lookup, write-ahead log, memtables, SSTables, compaction, splitting, and failure recovery."
 tags: [bigtable, distributed-systems, databases, tablets, sstables, lsm-trees]
 categories: ['Distributed Systems Components']
+topic: "Storage & Databases"
+list_title: "Bigtable"
 ---
 
-# 1. From One Database to a Distributed Table
+## 1. From One Database to a Distributed Table
 
-## Begin With the Simplest Storage Shape
+### Begin With the Simplest Storage Shape
 
 Atlas could initially keep crawl results in one relational database:
 
@@ -31,7 +33,7 @@ where durable bytes live, and how ownership changes while clients continue.
 
 ![A single database and Bigtable divide storage, routing, and coordination differently](/assets/img/bigtable-internals/single-database-vs-bigtable.svg)
 
-## What Bigtable Is—and Is Not
+### What Bigtable Is—and Is Not
 
 Bigtable is a distributed, sorted, sparse map. It automatically divides the
 ordered row-key space into tablets, assigns tablets to servers, persists their
@@ -57,7 +59,7 @@ already meets the scale and availability requirements.
 
 ![Bigtable optimizes ordered key and range access rather than arbitrary relational queries](/assets/img/bigtable-internals/workload-fit.svg)
 
-## One Crawl Result's Journey Through Bigtable
+### One Crawl Result's Journey Through Bigtable
 
 This article examines the Bigtable design described in Google's 2006 paper.
 It is a historical systems walkthrough, not a description of every feature in
@@ -110,7 +112,7 @@ and recovered without putting the master in the data path.
 
 ---
 
-# 2. The Data Model Is a Sparse, Versioned Map
+## 2. The Data Model Is a Sparse, Versioned Map
 
 The paper models Bigtable as:
 
@@ -124,7 +126,7 @@ three-part tuple above.
 
 ![A Bigtable cell identified by row, column, and timestamp](/assets/img/bigtable-internals/data-model.svg)
 
-## Rows Are the Atomic Unit
+### Rows Are the Atomic Unit
 
 Row keys are arbitrary byte strings up to 64 KiB in the original design. Rows
 are maintained in lexicographic order, and every read or write of data under a
@@ -135,7 +137,7 @@ The boundary is important: Bigtable does not provide a general transaction
 across several row keys. If an application invariant spans ten rows, schema or
 application logic must account for partial completion.
 
-## Column Families Are the Stable Schema
+### Column Families Are the Stable Schema
 
 A column key has the form:
 
@@ -152,7 +154,7 @@ may have an enormous and sparse qualifier space.
 Missing cells consume no storage. A row with two anchors need not reserve room
 for every anchor qualifier observed elsewhere in the table.
 
-## Timestamps Make Every Cell Multi-Versioned
+### Timestamps Make Every Cell Multi-Versioned
 
 Each cell can hold several versions, indexed by a 64-bit timestamp. Timestamps
 may be real time in microseconds or values supplied by the application. Values
@@ -165,7 +167,7 @@ expired value is logically invisible before its bytes are physically removed.
 
 ---
 
-# 3. Row-Key Design Determines Data Locality
+## 3. Row-Key Design Determines Data Locality
 
 Bigtable has one primary ordering: lexicographic row-key order. There is no
 automatic secondary index in the original design. The key must therefore make
@@ -184,7 +186,7 @@ range. A range scan can fetch a site's pages without reading the whole table.
 
 ![Row-key ordering turns a site query into a contiguous range scan](/assets/img/bigtable-internals/row-key-order.svg)
 
-## Locality Is Also a Load Decision
+### Locality Is Also a Load Decision
 
 Co-locating related rows improves scans, but an unfortunate leading component
 can concentrate traffic. Monotonically increasing timestamps at the beginning
@@ -200,7 +202,7 @@ A prefix that distributes independent writers—or a design that buckets time
 behind a queried entity—can spread load while preserving useful ranges. There
 is no universally correct key. Ordering is part of the workload model.
 
-## A Small C++ Key Builder
+### A Small C++ Key Builder
 
 The application should centralize key encoding so writers and scanners agree:
 
@@ -219,7 +221,7 @@ resulting bytes; Atlas decides what that ordering means.
 
 ---
 
-# 4. Ordered Rows Become Tablets
+## 4. Ordered Rows Become Tablets
 
 A table is partitioned into **tablets**, each responsible for a contiguous
 half-open row range:
@@ -251,7 +253,7 @@ the client to discover that server.
 
 ---
 
-# 5. The Master Coordinates but Does Not Serve Rows
+## 5. The Master Coordinates but Does Not Serve Rows
 
 The original Bigtable architecture has five important actors:
 
@@ -276,7 +278,7 @@ stores its own location metadata in Bigtable.
 
 ---
 
-# 6. Tablet Location Is a Three-Level Search
+## 6. Tablet Location Is a Three-Level Search
 
 Tablet locations form a three-level hierarchy:
 
@@ -303,7 +305,7 @@ Chubby
 The hierarchy can describe an enormous number of tablets while keeping the
 tiny bootstrap pointer in Chubby.
 
-## Location Caching Makes the Long Path Unusual
+### Location Caching Makes the Long Path Unusual
 
 The client library caches every discovered location. A warm request usually
 jumps directly to `TS3`; it does not traverse three levels or contact the
@@ -321,7 +323,7 @@ a write without losing it after a process crash.
 
 ---
 
-# 7. A Write Enters the Commit Log Before Memory
+## 7. A Write Enters the Commit Log Before Memory
 
 `W7` sends a single-row mutation for `com.example.www/guide` to `TS3`.
 The tablet server:
@@ -345,7 +347,7 @@ If `TS3` crashes after the acknowledgement, the volatile memtable disappears,
 but a replacement server can replay the commit log. If it crashes before the
 log record commits, the client has no successful acknowledgement and retries.
 
-## Row Atomicity Lives Above the Storage Records
+### Row Atomicity Lives Above the Storage Records
 
 A mutation can contain several changes under the same row. The tablet server
 serializes the row operation so readers do not see a partially applied row.
@@ -356,7 +358,7 @@ counter is a separate outcome.
 
 ---
 
-# 8. One Server Log Is Shared Across Many Tablets
+## 8. One Server Log Is Shared Across Many Tablets
 
 Writing a separate GFS log file for every tablet would create too many small,
 concurrent log streams. The original design instead uses one commit log per
@@ -385,7 +387,7 @@ recovery cost.
 
 ---
 
-# 9. A Tablet Is a Memtable Plus Immutable SSTables
+## 9. A Tablet Is a Memtable Plus Immutable SSTables
 
 Immediately after the write, `T18` consists logically of:
 
@@ -413,7 +415,7 @@ changes the physical file set without changing the row range or logical data.
 
 ---
 
-# 10. Reads Merge Sorted Sources
+## 10. Reads Merge Sorted Sources
 
 Reader `R2` asks for the newest `contents:html` and `meta:hash` cells in the
 Atlas row. After authorization checks, `TS3` seeks the relevant position in the
@@ -432,14 +434,14 @@ hide an older value even while that older value still occupies an SSTable.
 
 ![A read merges sorted memtable and SSTable candidates](/assets/img/bigtable-internals/read-path.svg)
 
-## Bloom Filters Avoid Fruitless Reads
+### Bloom Filters Avoid Fruitless Reads
 
 A Bloom filter can say that an SSTable definitely does not contain a row/column
 pair. A negative result skips the GFS read. A positive result is only a
 possibility, so the server still checks the block. This particularly helps
 lookups across many SSTables when most files do not contain the requested key.
 
-## Two Caches Serve Different Access Patterns
+### Two Caches Serve Different Access Patterns
 
 The original implementation used:
 
@@ -452,7 +454,7 @@ often the read path reaches persistent storage.
 
 ---
 
-# 11. Locality Groups Separate Access Patterns
+## 11. Locality Groups Separate Access Patterns
 
 Not every family in Atlas is read together. Page HTML is large, anchors are
 numerous, and metadata is small. Bigtable lets the schema assign column
@@ -480,7 +482,7 @@ be physically near.
 
 ---
 
-# 12. Minor Compaction Moves Memory to an SSTable
+## 12. Minor Compaction Moves Memory to an SSTable
 
 As writes accumulate, a memtable reaches a threshold. `TS3`:
 
@@ -506,7 +508,7 @@ compaction, reads would eventually consult an unbounded number of SSTables.
 
 ---
 
-# 13. Merging and Major Compaction Pay Storage Debt
+## 13. Merging and Major Compaction Pay Storage Debt
 
 A **merging compaction** combines some SSTables and possibly a memtable into a
 new SSTable. The input files become obsolete only after metadata safely points
@@ -537,7 +539,7 @@ write rate
 
 ---
 
-# 14. Deletion Is First Logical, Then Physical
+## 14. Deletion Is First Logical, Then Physical
 
 Suppose Atlas removes the obsolete `contents:html@t31` version. Rewriting every
 immutable SSTable immediately would be expensive. The write path instead adds
@@ -564,7 +566,7 @@ whether compaction keeps up with expiration and deletes.
 
 ---
 
-# 15. A Growing Tablet Splits at a Row Boundary
+## 15. A Growing Tablet Splits at a Row Boundary
 
 Continued crawling grows `T18` beyond its target size. The tablet server chooses
 a split row, for example `com.example.x`, and turns one range into two:
@@ -596,7 +598,7 @@ adapts ownership to server capacity.
 
 ---
 
-# 16. Chubby Turns Server Liveness into an Ownership Test
+## 16. Chubby Turns Server Liveness into an Ownership Test
 
 When a tablet server starts, it creates a uniquely named file in a Chubby
 directory and acquires an exclusive lock on it. The server may serve tablets
@@ -623,7 +625,7 @@ continuing with ambiguous authority.
 
 ---
 
-# 17. A Replacement Server Reconstructs the Tablet
+## 17. A Replacement Server Reconstructs the Tablet
 
 `TS8` receives the assignment for `T18a`. It does not copy a mutable tablet from
 the failed process. Persistent state is already in GFS.
@@ -657,7 +659,7 @@ Durable data survives independently of the machine serving it.
 
 ---
 
-# 18. The Master Also Reconstructs Its World
+## 18. The Master Also Reconstructs Its World
 
 The master uses a Chubby lock to ensure only one active master installation.
 On startup it:
@@ -686,21 +688,21 @@ process," but it does mean global management depends on one fenced authority.
 
 ---
 
-# 19. Failure Scenarios in the Atlas Story
+## 19. Failure Scenarios in the Atlas Story
 
-## The Client's Tablet Cache Is Stale
+### The Client's Tablet Cache Is Stale
 
 `W7` sends the mutation to `TS3` after `T18` splits or moves. `TS3` rejects the
 request because it no longer serves the range. The client invalidates the cache
 entry, walks the metadata hierarchy, and retries at the current server.
 
-## The Server Crashes Before the Log Commit
+### The Server Crashes Before the Log Commit
 
 No successful acknowledgement was returned. The mutation may need retrying.
 The application should attach its own identity if duplicate external effects
 matter.
 
-## The Server Crashes After Log Commit but Before Memtable Insert
+### The Server Crashes After Log Commit but Before Memtable Insert
 
 The durable redo record survives and recovery may replay it even though the
 client never received an acknowledgement. From the client's perspective the
@@ -708,27 +710,27 @@ outcome is uncertain, so a retry can overlap a mutation that later becomes
 visible. Application-supplied operation identity or idempotent cell updates are
 needed when that ambiguity matters.
 
-## A GFS Read of One SSTable Block Fails
+### A GFS Read of One SSTable Block Fails
 
 GFS provides replicated chunk storage and checksum-based corruption detection.
 The storage layer retries or repairs replicas; Bigtable's logical tablet still
 references the SSTable. Losing every replica of required data remains data
 loss—Bigtable cannot reconstruct bytes from metadata alone.
 
-## Compaction Crashes Before Metadata Installation
+### Compaction Crashes Before Metadata Installation
 
 The old SSTables remain authoritative. An unreferenced output can be cleaned up
 later. If metadata installation succeeds first, the new SSTable is authoritative
 and old inputs can be reclaimed later. The pointer transition, not in-place
 file mutation, is the commit point.
 
-## Chubby Is Briefly Unreachable
+### Chubby Is Briefly Unreachable
 
 Operations may continue while sessions and cached locks remain valid. If the
 outage lasts through session expiry, tablet servers stop serving and the master
 exits to avoid two owners making conflicting decisions.
 
-## One Row Update Succeeds but a Second Row Fails
+### One Row Update Succeeds but a Second Row Fails
 
 This is outside Bigtable's single-row atomicity boundary. Atlas must redesign
 the data into one row, tolerate partial progress, or add an application-level
@@ -737,11 +739,11 @@ transaction.
 
 ---
 
-# 20. Capacity and Operational Signals
+## 20. Capacity and Operational Signals
 
 Bigtable's important capacities are coupled rather than independent.
 
-## Write and Compaction Budget
+### Write and Compaction Budget
 
 If the cluster accepts `W` bytes/s and compaction rewrites each byte `A` times
 on average after its first SSTable materialization, backend write traffic is at
@@ -758,7 +760,7 @@ and implementation details change the physical number further. Provisioning
 only for client ingress lets compaction debt grow until reads and disk space
 degrade.
 
-## Read Cost
+### Read Cost
 
 A point read may consult:
 
@@ -769,7 +771,7 @@ memtable + candidate SSTables - Bloom-filter negatives - cache hits
 SSTable count, Bloom-filter effectiveness, block-cache hit rate, and locality
 group design therefore matter as much as raw query rate.
 
-## Routing and Balance
+### Routing and Balance
 
 Monitor:
 
@@ -793,7 +795,7 @@ and compaction saturation is.
 
 ---
 
-# 21. The Whole Row, End to End
+## 21. The Whole Row, End to End
 
 The complete journey of `com.example.www/guide` is now one connected history:
 
@@ -832,7 +834,7 @@ The complete journey of `com.example.www/guide` is now one connected history:
 
 ---
 
-# 22. What the Original Bigtable Design Guarantees
+## 22. What the Original Bigtable Design Guarantees
 
 It provides:
 
@@ -865,7 +867,7 @@ and version retention.
 
 ---
 
-# 23. Conclusion
+## 23. Conclusion
 
 Bigtable's design becomes easier to remember when treated as a chain rather
 than a catalogue of nouns.
@@ -902,7 +904,7 @@ protects authority. Their handoffs are the system.
 
 ---
 
-# References
+## References
 
 1. [Bigtable: A Distributed Storage System for Structured Data — Google Research](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/)
 2. [The original Bigtable paper (OSDI 2006)](https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf)

@@ -6,11 +6,13 @@ date: 2022-01-14 00:00:00-0000
 description: "A technical examination of Apache Kafka internals, including partitioned logs, producer and consumer protocols, replication, transactions, failure recovery, and KRaft metadata management."
 tags: [kafka, distributed-systems, event-streaming, messaging, system-design]
 categories: ['Distributed Systems Components']
+topic: "Caching & Messaging"
+list_title: "Apache Kafka"
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## The Basic Abstraction
+### The Basic Abstraction
 
 Kafka is built around the movement and storage of events between systems. An event may represent a business action, an operational signal, a database change, or any other fact that another system may need to observe.
 
@@ -48,7 +50,7 @@ consumer reads records from that topic
 
 This model is intentionally incomplete. Kafka's distributed architecture exists because a topic may receive more traffic, contain more data, and require more availability than a single server can provide.
 
-## The Kafka Cluster
+### The Kafka Cluster
 
 A Kafka server is called a **broker**. A Kafka cluster is a group of brokers that together store topic data, serve client requests, and replicate records for fault tolerance.
 
@@ -65,13 +67,13 @@ Kafka's architecture can be separated into three planes:
 - The **control plane** stores and changes cluster metadata.
 - The **client plane** contains producers, consumers, and administrative clients that use cluster metadata to send requests to the correct brokers.
 
-### Data Plane
+#### Data Plane
 
 Brokers form Kafka's data plane. They receive writes from producers, store records in partition logs, replicate records to other brokers, and serve reads to consumers.
 
 For fault tolerance, Kafka usually stores multiple copies of each partition. Each copy is a **partition replica**. One replica is the active copy for reads and writes; this active replica is the **leader** for the partition. The other replicas are **followers**. Followers copy data from the leader and can become replacement leaders if the current leader fails. Replication is therefore scoped to individual partitions, not to whole brokers.
 
-### Control Plane
+#### Control Plane
 
 The control plane stores and updates cluster metadata: which brokers exist, which topics exist, how many partitions each topic has, where replicas are placed, and which broker currently leads each partition.
 
@@ -79,7 +81,7 @@ In modern Kafka, this metadata is managed through KRaft, Kafka's built-in metada
 
 The same Kafka process may be configured as a broker, a controller, or both, but the responsibilities are separate.
 
-### Client Plane
+#### Client Plane
 
 The client plane consists of producers, consumers, and administrative clients. Clients are not passive endpoints. They cache cluster metadata, choose partitions, batch records, retry failed requests, refresh stale metadata, and track consumption progress.
 
@@ -93,7 +95,7 @@ controllers  -> manage cluster metadata
 clients      -> use metadata to produce, consume, and administer
 ```
 
-## From One Topic Log to Partitions
+### From One Topic Log to Partitions
 
 If a topic were stored as one log on one server, it would have one ordered sequence of records:
 
@@ -128,7 +130,7 @@ many partitions -> more parallelism, ordering scoped per partition
 
 For every record, Kafka must determine both the topic and the partition within that topic. The producer can specify the partition directly, or the producer client can select one using the configured partitioning strategy. The details of partition selection matter for ordering and load distribution, so they are treated separately after the partitioned-log model is established.
 
-## Topic Definitions Are Metadata
+### Topic Definitions Are Metadata
 
 A Kafka topic is not only a name. It is cluster metadata. When a topic is created, Kafka records several facts about it:
 
@@ -160,7 +162,7 @@ orders-2 replicas -> Broker 3, Broker 4, Broker 1
 
 Some clusters allow automatic topic creation. In that mode, a producer or consumer referencing a missing topic can cause Kafka to create it using broker defaults. This may be acceptable in development, but it is risky in production. A spelling error can create a real topic, and default partition or retention settings may not match the intended workload.
 
-## Changing Topic Definitions
+### Changing Topic Definitions
 
 Some topic properties can be changed after the topic exists. Others are effectively structural.
 
@@ -190,7 +192,7 @@ Several properties should be treated as part of the topic's contract rather than
 
 Changing these later may be possible, but it can affect producers, consumers, ordering assumptions, storage, and recovery behavior.
 
-## Metadata Propagation
+### Metadata Propagation
 
 Topic definitions and partition assignments are stored in the KRaft metadata log. The active controller is responsible for accepting cluster metadata changes and appending them to that replicated log.
 
@@ -210,7 +212,7 @@ The metadata log is the authoritative source of the topic's existence and struct
 
 Propagation is not the same as instantaneous visibility at every client. After a topic is created, some clients may still have an older metadata cache. They learn the new topic or new partition layout when they refresh metadata, when a request fails with a metadata-related error, or when their periodic metadata refresh occurs.
 
-## Client Discovery
+### Client Discovery
 
 A producer or consumer is not usually configured with every broker. It is configured with one or more bootstrap broker addresses:
 
@@ -262,7 +264,7 @@ Clients can list topics through administrative APIs, but normal producers and co
 
 Authorization also affects what a client can see. A cluster may contain many topics, but a client should only be able to describe, read, or write topics permitted by its credentials and ACLs.
 
-## Consumer Topic Discovery
+### Consumer Topic Discovery
 
 A consumer usually discovers topics through its subscription configuration rather than by scanning the cluster first.
 
@@ -295,7 +297,7 @@ admin listing         -> operational discovery of visible topics
 authorization         -> limits what the client can discover or use
 ```
 
-## Concurrent Topic Creation
+### Concurrent Topic Creation
 
 Topic names are unique within a Kafka cluster. Two topics with the same name cannot coexist in the same cluster.
 
@@ -305,7 +307,7 @@ Kafka does not merge two different definitions for the same topic name. If one r
 
 This is another reason production systems usually provision topics deliberately rather than letting every producer create topics opportunistically. Topic creation defines shared cluster state, not only a local producer preference.
 
-## Partition Leaders
+### Partition Leaders
 
 A broker can store partitions from many topics. It can be the leader for some partitions and a follower for others at the same time.
 
@@ -363,7 +365,7 @@ Broker 3 appends the record to the `orders-2` log. Follower replicas on other br
     <center>{% include figure.html path="assets/img/messagingq/kafkaCluster.png" %}</center>
 </div>
 
-## Consumers, Groups, and Retained Logs
+### Consumers, Groups, and Retained Logs
 
 A conventional message queue is often a temporary handoff mechanism. A producer submits a message, one consumer processes it, and the queue removes or acknowledges the message. In that model, the queue primarily owns delivery state.
 
@@ -401,7 +403,7 @@ This separation between stored records and consumer positions is why Kafka can s
 
 Kafka is therefore better understood as a distributed, retained log than as only a message queue.
 
-## The Core Data Path
+### The Core Data Path
 
 <div>
     <center>{% include figure.html path="assets/img/messagingq/pubSub.png" %}</center>
@@ -430,7 +432,7 @@ client knows the leader -> client sends request directly to that broker
 
 When a broker fails or leadership changes, clients refresh metadata and route to the new leader.
 
-## The Design Tradeoff
+### The Design Tradeoff
 
 Kafka obtains high throughput by combining sequential log appends, batching, compression, operating-system page caching, and parallelism across partitions. It does not provide one globally ordered stream across an arbitrarily large cluster. Ordering is scoped to a partition, and parallelism is created by having multiple partitions.
 
@@ -445,9 +447,9 @@ Applications must choose the boundary within which ordering matters. Kafka then 
 
 ---
 
-# 2. The Partitioned Log
+## 2. The Partitioned Log
 
-## Records and Record Batches
+### Records and Record Batches
 
 A Kafka record is the smallest logical unit written by a producer. It contains a value and may also include a key, timestamp, and headers:
 
@@ -497,7 +499,7 @@ records receive offsets 105, 106, 107
 
 This is why records, batches, and offsets are all partition-scoped concepts. A batch belongs to one topic partition, and the offsets assigned to its records are meaningful only within that partition.
 
-## Ordering Boundaries
+### Ordering Boundaries
 
 Kafka guarantees ordering within a partition, subject to the producer using configurations that preserve the intended send order. It does not merge all topic partitions into one total order.
 
@@ -515,7 +517,7 @@ If the records are written to different partitions, Kafka does not define their 
 
 The key is therefore not merely descriptive metadata. It defines locality and often defines the application's ordering domain.
 
-## Partition Selection and Hot Keys
+### Partition Selection and Hot Keys
 
 Partition selection determines which partition log receives a record. It happens on the producer side before the record is sent to a broker.
 
@@ -571,7 +573,7 @@ Even if keys are evenly distributed, `global-config` can dominate the broker lea
 
 Increasing the partition count is not a transparent fix for keyed data. Because the key-to-partition mapping can change when the partition count changes, future records for a key may move to a different partition. Historical records remain in the old partition, weakening assumptions about lifetime ordering unless the application accounts for the transition.
 
-### Handling Hot Keys
+#### Handling Hot Keys
 
 Kafka cannot automatically split one key across partitions while preserving strict per-key ordering. If every record for `global-config` must stay in one ordered stream, then one partition must carry that key's traffic. The mitigation depends on which requirement matters more: strict ordering for the hot key, or higher throughput.
 
@@ -587,9 +589,9 @@ Each approach changes a contract. Changing key granularity changes the ordering 
 
 ---
 
-# 3. Log Storage Internals
+## 3. Log Storage Internals
 
-## Segments, Not One Infinite File
+### Segments, Not One Infinite File
 
 A partition appears to clients as one append-only log:
 
@@ -646,7 +648,7 @@ Segmenting the log solves several operational problems:
 
 This is why retention and compaction usually operate on closed segments. Kafka does not delete one consumed record from the middle of the active log. It keeps appending, rolls segments over time, and later removes or rewrites eligible older segments according to topic policy.
 
-## Offset and Time Indexes
+### Offset and Time Indexes
 
 Kafka does not need an index entry for every record. The index files are sparse: they point to selected positions in the segment, and Kafka scans forward from the nearest indexed position when it needs an exact record.
 
@@ -702,7 +704,7 @@ If a consumer asks Kafka to find records near `2026-07-04T10:01:30Z`, Kafka can 
 
 This design keeps indexes smaller than the data itself. The log remains the authoritative representation; indexes accelerate access and can be rebuilt from log contents if necessary.
 
-## Sequential I/O and the Page Cache
+### Sequential I/O and the Page Cache
 
 Kafka's storage design favors sequential append and sequential read patterns. The broker relies heavily on the operating system's page cache rather than maintaining a separate application-level cache for all log data.
 
@@ -712,7 +714,7 @@ This explains an important operational point: high disk capacity is not sufficie
 
 A consumer replaying old data may force reads from storage that are very different from the near-head traffic seen during steady state.
 
-## Retention
+### Retention
 
 With the delete cleanup policy, Kafka removes closed segments according to configured time or size limits. Retention is independent of consumer progress.
 
@@ -740,7 +742,7 @@ x replication factor
 
 This is only a planning approximation. Replication lag, segment deletion timing, tiered storage, and temporary reassignment copies can increase actual usage.
 
-## Log Compaction
+### Log Compaction
 
 Compaction retains the latest known value for each key rather than preserving every historical version indefinitely.
 
@@ -758,9 +760,9 @@ Compaction is asynchronous. It does not guarantee that only one version of a key
 
 ---
 
-# 4. Client Routing and Metadata Refresh
+## 4. Client Routing and Metadata Refresh
 
-## Leader Distribution
+### Leader Distribution
 
 A broker can lead some partitions while storing follower replicas for others. Leadership is distributed so producer and consumer traffic does not concentrate on one broker.
 
@@ -772,7 +774,7 @@ Broker 3: leader orders-2, follower orders-0
 
 Distributing leaders spreads producer and consumer traffic. Distributing follower replicas across racks or availability zones reduces the chance that one infrastructure failure removes every copy.
 
-## Metadata on the Hot Path
+### Metadata on the Hot Path
 
 Clients use metadata to keep the normal data path direct. A producer or consumer should not send every request through a central router. It should learn which broker leads the relevant partition and then communicate with that broker directly.
 
@@ -796,7 +798,7 @@ serialize record
 
 There is no metadata lookup on every record in the normal path. Metadata is refreshed periodically and when errors indicate that the cached view may be stale.
 
-## Stale Metadata
+### Stale Metadata
 
 Cached metadata can become stale after leader election, broker failure, topic creation, partition reassignment, or a network change.
 
@@ -813,9 +815,9 @@ Client retry configuration is therefore part of Kafka's availability behavior. A
 
 ---
 
-# 5. Producer Protocol and Durability
+## 5. Producer Protocol and Durability
 
-## The Write Path
+### The Write Path
 
 A producer write has two distinct parts: the client-side preparation of the record and the broker-side append to the partition log.
 
@@ -834,7 +836,7 @@ The important point is that the client-side `send` call is not the same as a com
 
 The producer may have several requests in flight and may retry retriable failures. This is why ordering, idempotence, durability, and retry behavior are related rather than independent settings.
 
-## Acknowledgement Modes
+### Acknowledgement Modes
 
 The producer's `acks` setting defines when the broker can report a Produce request as successful:
 
@@ -861,7 +863,7 @@ For example, with replication factor `3` and `min.insync.replicas=2`, an `acks=a
 
 That choice trades write availability for durability. During a broker failure or network partition, the safer configuration may reject writes rather than acknowledge records with too few surviving copies.
 
-## Retries and Duplicate Risk
+### Retries and Duplicate Risk
 
 Retries are necessary because many failures are ambiguous from the producer's point of view. A timeout does not prove that the broker failed before appending the batch; it only proves that the producer did not receive a successful response in time.
 
@@ -879,7 +881,7 @@ Without duplicate detection, the leader can append the same logical records twic
 
 Retries also interact with ordering. If multiple batches for the same partition are in flight at once, an earlier batch can fail while a later batch succeeds. Producer idempotence and broker-side sequence checks are what make safe retries practical without creating duplicates or accepting out-of-order sequences for a partition.
 
-## Idempotent Production
+### Idempotent Production
 
 An idempotent producer receives a producer ID and attaches sequence numbers to batches for each partition. The broker tracks recent sequence state and can reject duplicate or out-of-order retries.
 
@@ -894,7 +896,7 @@ producer ID 9001, orders-2:
 
 Idempotence is scoped to Kafka's producer protocol. It protects retries while appending records to Kafka partitions. It is not general application deduplication. If an application restarts and constructs a new logical event twice, or two independent producers publish the same business operation, Kafka cannot infer that the payloads represent one event. Applications still benefit from stable event IDs when downstream effects must be deduplicated.
 
-## Backpressure and Timeouts
+### Backpressure and Timeouts
 
 Records first occupy producer memory. If brokers are slow, unavailable, or throttling the client, unsent and unacknowledged batches accumulate.
 
@@ -912,9 +914,9 @@ In practice, producer reliability depends on both broker configuration and appli
 
 ---
 
-# 6. Replication Internals
+## 6. Replication Internals
 
-## Leader and Follower Replicas
+### Leader and Follower Replicas
 
 Kafka replicates at partition granularity. Followers issue fetch requests to the leader and append the returned record batches to their local logs.
 
@@ -928,7 +930,7 @@ producer -> leader
 
 Replication uses the same broad pull model as consumption. The leader does not synchronously push each record to every follower.
 
-## The In-Sync Replica Set
+### The In-Sync Replica Set
 
 The ISR contains replicas that are sufficiently caught up and active according to Kafka's replication rules. A follower can leave the ISR if it fails or falls too far behind. It may rejoin after catching up.
 
@@ -943,7 +945,7 @@ ISR becomes [B1, B2]
 
 ISR membership is operationally important because it influences which writes can be acknowledged and which replicas are safe leader candidates.
 
-## Log End Offset and High Watermark
+### Log End Offset and High Watermark
 
 The leader's log end offset describes the end of its local log. The **high watermark** identifies the boundary up to which records are considered replicated sufficiently for ordinary committed visibility.
 
@@ -960,7 +962,7 @@ Offsets after the high watermark exist on the leader but are not yet replicated 
 
 As followers catch up, the high watermark advances.
 
-## Leader Epochs and Divergent Logs
+### Leader Epochs and Divergent Logs
 
 Every leadership term has a leader epoch. Epoch information helps brokers and clients distinguish current leadership from stale leadership.
 
@@ -979,7 +981,7 @@ B1 truncates divergent tail and follows B2
 
 Without truncation, the partition would contain two incompatible histories for the same offsets.
 
-## Leader Failure Timeline
+### Leader Failure Timeline
 
 Assume replication factor `3`:
 
@@ -1001,7 +1003,7 @@ Failure recovery proceeds approximately as follows:
 
 Kafka restores partition availability, but application recovery time also includes failure detection, controller processing, metadata propagation, client refresh, connection establishment, and retries.
 
-## Unclean Leader Election
+### Unclean Leader Election
 
 If no safe replica is available, a system must choose between keeping the partition unavailable and electing a stale replica.
 
@@ -1011,9 +1013,9 @@ This is a direct consistency-availability decision, not merely a tuning detail.
 
 ---
 
-# 7. Consumer Fetching and Offset State
+## 7. Consumer Fetching and Offset State
 
-## Pull-Based Consumption
+### Pull-Based Consumption
 
 Consumers fetch data rather than receiving unsolicited pushes. A Fetch request can ask for data from multiple partitions led by the same broker.
 
@@ -1028,7 +1030,7 @@ The request includes positions and fetch constraints. The response can include:
 
 Pulling lets consumers control pace and batch size. It also means a slow consumer accumulates lag rather than forcing the broker to hold an application thread or push buffer for each message.
 
-## Fetch Position Versus Committed Offset
+### Fetch Position Versus Committed Offset
 
 Two positions must not be confused:
 
@@ -1049,7 +1051,7 @@ This is the basis of common at-least-once behavior.
 
 Kafka conventionally commits the **next offset to read**, not the last record already processed. After successfully processing offset `109`, the consumer commits `110`.
 
-## Where Offsets Live
+### Where Offsets Live
 
 Consumer group offsets are stored as Kafka records in the internal compacted topic `__consumer_offsets`. A group coordinator broker manages group state and offset requests for assigned groups.
 
@@ -1057,7 +1059,7 @@ A consumer can discover its coordinator by sending a coordinator lookup request 
 
 This design uses Kafka's own replicated log mechanisms to persist consumption checkpoints instead of maintaining offset files on every consumer.
 
-## Auto-Commit and Manual Commit
+### Auto-Commit and Manual Commit
 
 Auto-commit periodically records offsets based on the consumer's progress. It reduces application bookkeeping, but it does not know whether every external side effect associated with returned records has completed safely.
 
@@ -1082,7 +1084,7 @@ commit offsets
 
 The restarted consumer skips records whose effects were never completed. That is at-most-once behavior from the application's perspective.
 
-## Lag
+### Lag
 
 Consumer lag is usually measured as the difference between the partition's current end and the consumer group's committed or observed position.
 
@@ -1102,9 +1104,9 @@ Event age is often more meaningful than record count because partitions can have
 
 ---
 
-# 8. Consumer Groups and Rebalancing
+## 8. Consumer Groups and Rebalancing
 
-## The Parallelism Model
+### The Parallelism Model
 
 Within a traditional consumer group, one partition is assigned to at most one active consumer at a time.
 
@@ -1140,7 +1142,7 @@ Different groups remain independent:
 
 The payment service, inventory service, and analytics service can each use a separate group and process the same topic independently.
 
-## Group Coordination
+### Group Coordination
 
 A group coordinator tracks membership, heartbeats, group epochs or generations, assignments, and committed offsets.
 
@@ -1151,7 +1153,7 @@ Consumers must continue heartbeating to remain members. They must also call or s
 
 When a member is removed, its partitions must be reassigned.
 
-## Why Rebalances Occur
+### Why Rebalances Occur
 
 A rebalance may be triggered by:
 
@@ -1165,7 +1167,7 @@ A rebalance may be triggered by:
 
 During reassignment, applications must stop using revoked ownership and initialize newly assigned partitions.
 
-## Rebalance Examples
+### Rebalance Examples
 
 Consider a topic with four partitions and a consumer group with two members:
 
@@ -1176,7 +1178,7 @@ orders-2 -> C2
 orders-3 -> C2
 ```
 
-### Example 1: A Consumer Joins
+#### Example 1: A Consumer Joins
 
 If a third consumer joins the group, the group coordinator computes a new assignment. Some partitions move to the new member:
 
@@ -1198,7 +1200,7 @@ orders-3 -> C3
 
 The exact assignment depends on the assignor, but the principle is stable: the group changes ownership so work is redistributed across active members.
 
-### Example 2: A Consumer Fails
+#### Example 2: A Consumer Fails
 
 If `C2` stops heartbeating, the coordinator eventually removes it from the group. Its partitions must move to surviving members:
 
@@ -1220,7 +1222,7 @@ orders-3 -> C1
 
 `C1` resumes `orders-2` and `orders-3` from the last committed offsets for the group. If `C2` processed records but did not commit offsets before failing, those records may be processed again.
 
-### Example 3: Partitions Are Added
+#### Example 3: Partitions Are Added
 
 If the topic grows from four partitions to six, the group can receive assignments for the new partitions:
 
@@ -1246,7 +1248,7 @@ orders-5 -> C2
 
 Adding partitions increases the possible read parallelism for the group, but it may also affect producer key-to-partition mapping for future records, as discussed earlier.
 
-## Classic and Consumer Rebalance Protocols
+### Classic and Consumer Rebalance Protocols
 
 Modern Kafka supports the earlier classic group protocol and the newer consumer group protocol introduced for more incremental, broker-driven coordination.
 
@@ -1256,7 +1258,7 @@ The newer consumer protocol moves assignment logic to the server and uses increm
 
 The operational principle remains the same: partition ownership is leased group state. A consumer must not continue processing a partition after the coordinator has revoked that ownership.
 
-## Rebalance Failure Example
+### Rebalance Failure Example
 
 Consider a consumer processing a large batch:
 
@@ -1276,9 +1278,9 @@ Applications should keep poll progress healthy, bound batch processing time, use
 
 ---
 
-# 9. Transactions and Exactly-Once Processing
+## 9. Transactions and Exactly-Once Processing
 
-## The Problem Transactions Address
+### The Problem Transactions Address
 
 Suppose a service consumes from `orders`, transforms each record, writes to `billing-events`, and then commits the input offset.
 
@@ -1291,7 +1293,7 @@ commit input offset
 
 If the service crashes between them, it either duplicates output after retry or risks skipping input, depending on operation order.
 
-## Transactional Producer State
+### Transactional Producer State
 
 A transactional producer uses a stable `transactional.id`. Kafka assigns producer identity and epochs so that a newer producer instance can fence an older instance using the same transactional identity.
 
@@ -1302,7 +1304,7 @@ A transaction can include:
 
 The producer writes data records and transaction markers. A transaction coordinator manages transaction state and ensures commit or abort markers are propagated to participating partitions.
 
-## Read Committed Isolation
+### Read Committed Isolation
 
 Consumers configured with `isolation.level=read_committed` expose only committed transactional records. They use the **last stable offset**, which may be behind the high watermark while an earlier transaction remains open.
 
@@ -1316,7 +1318,7 @@ Even though later records may be replicated, a read-committed consumer cannot ad
 
 Aborted transactional records remain part of the physical log but are filtered from the read-committed view using transaction metadata returned by the broker.
 
-## Scope of Exactly-Once Semantics
+### Scope of Exactly-Once Semantics
 
 Kafka transactions can make a consume-transform-produce pipeline atomic within Kafka:
 
@@ -1335,7 +1337,7 @@ They cannot atomically include an arbitrary external database, HTTP request, ema
 
 Exactly-once is therefore a property of a defined boundary, not a universal label for the entire application.
 
-## Long Transactions
+### Long Transactions
 
 Open transactions can delay the last stable offset and therefore delay read-committed consumers. Transaction timeout, coordinator availability, producer fencing, and abort handling all affect the operational behavior.
 
@@ -1343,9 +1345,9 @@ Transactions should be kept bounded. Treating one Kafka transaction as a long-ru
 
 ---
 
-# 10. KRaft Metadata Quorum
+## 10. KRaft Metadata Quorum
 
-## Why Kafka Needs a Control Plane
+### Why Kafka Needs a Control Plane
 
 The data plane stores application records, but the cluster also needs authoritative metadata:
 
@@ -1359,7 +1361,7 @@ The data plane stores application records, but the cluster also needs authoritat
 
 Modern Kafka stores and replicates this metadata using KRaft, Kafka's Raft-based metadata quorum. ZooKeeper mode was removed in Apache Kafka 4.x and is legacy architecture.
 
-## Controllers and Brokers
+### Controllers and Brokers
 
 Kafka processes can be configured as brokers, controllers, or both. Dedicated controller nodes are commonly used for production isolation.
 
@@ -1377,7 +1379,7 @@ brokers:
 
 Brokers register with the controller quorum and receive metadata deltas. Clients still send record traffic directly to brokers; controller nodes are not proxies for Produce and Fetch requests.
 
-## Metadata as an Event Log
+### Metadata as an Event Log
 
 KRaft represents cluster changes as records in a replicated metadata log. Controllers replay the log to build an in-memory image of current cluster state.
 
@@ -1395,7 +1397,7 @@ Snapshots allow a controller to restore state without replaying an indefinitely 
 
 This log-based control plane creates an ordered source of truth for metadata changes. Brokers and clients may temporarily hold stale cached views, but epochs let the system reject operations based on superseded leadership.
 
-## Controller Failure
+### Controller Failure
 
 If the active controller fails:
 
@@ -1410,9 +1412,9 @@ The controller quorum should be sized and placed so a majority survives expected
 
 ---
 
-# 11. Failure Semantics and Distributed Systems Tradeoffs
+## 11. Failure Semantics and Distributed Systems Tradeoffs
 
-## An Acknowledged Write Can Still Depend on Configuration
+### An Acknowledged Write Can Still Depend on Configuration
 
 Kafka's durability is not one fixed guarantee.
 
@@ -1429,7 +1431,7 @@ With `acks=1`:
 
 With `acks=all`, sufficient in-sync replicas, and safe leader election, the acknowledged record has stronger survival properties. Misconfigured minimum ISR, poor replica placement, or unclean election can weaken the intended guarantee.
 
-## Network Partitions
+### Network Partitions
 
 A broker can be alive but unable to communicate with controllers, peers, or clients. Kafka uses registrations, heartbeats, epochs, and quorum-controlled metadata to prevent an isolated broker from remaining an authoritative leader indefinitely.
 
@@ -1443,7 +1445,7 @@ Clients may still experience:
 
 Failure is therefore a sequence of partial states rather than an instantaneous switch.
 
-## Availability Versus Durability
+### Availability Versus Durability
 
 Several Kafka settings expose the same underlying choice:
 
@@ -1454,7 +1456,7 @@ Several Kafka settings expose the same underlying choice:
 
 There is no configuration that maximizes availability, latency, and durability simultaneously under every partition and failure.
 
-## Replication Is Not Backup
+### Replication Is Not Backup
 
 Replication protects against broker and storage-device failures. It does not protect against every logical failure:
 
@@ -1468,9 +1470,9 @@ Recovery objectives may require remote replication, object-storage archival, tie
 
 ---
 
-# 12. Operating Kafka at Scale
+## 12. Operating Kafka at Scale
 
-## Monitor Partitions, Not Only Brokers
+### Monitor Partitions, Not Only Brokers
 
 Cluster-wide averages hide skew. One broker may lead the hottest partitions while aggregate CPU and disk appear healthy.
 
@@ -1486,7 +1488,7 @@ Monitor:
 - Controller quorum health
 - Consumer lag and oldest-event age
 
-## Capacity Has Several Independent Limits
+### Capacity Has Several Independent Limits
 
 A broker can become constrained by:
 
@@ -1501,7 +1503,7 @@ A broker can become constrained by:
 
 Replication multiplies traffic. A record written with replication factor three is received by the leader and then transferred to two followers. Multiple consumer groups can multiply read egress further.
 
-## Partition Count Is an Architectural Decision
+### Partition Count Is an Architectural Decision
 
 Too few partitions limit parallelism and make individual partition hotspots larger. Too many partitions increase:
 
@@ -1515,7 +1517,7 @@ Too few partitions limit parallelism and make individual partition hotspots larg
 
 Partition count should be derived from throughput, required consumer parallelism, ordering domains, and expected growth. It should not be increased casually because keyed routing and operational cost may change.
 
-## Reassignment Is Live Data Movement
+### Reassignment Is Live Data Movement
 
 Adding brokers does not automatically redistribute all existing data. Partition reassignment creates new replicas, transfers log contents, catches them up, changes leadership where requested, and removes old replicas.
 
@@ -1523,7 +1525,7 @@ This consumes the same disk and network resources used by production traffic. Ag
 
 Throttle and stage reassignments according to workload headroom.
 
-## Schema Evolution
+### Schema Evolution
 
 Kafka stores bytes and does not by itself ensure that every producer and consumer agrees on their meaning. Long retention and independent consumers make schema compatibility important.
 
@@ -1537,7 +1539,7 @@ Safe evolution normally requires:
 
 An event log preserves old data, so a new consumer may need to understand records produced years earlier.
 
-## Multi-Region Design
+### Multi-Region Design
 
 Stretching one Kafka cluster across distant regions introduces controller quorum latency, replication latency, and correlated network-partition behavior into normal cluster operation.
 
@@ -1551,7 +1553,7 @@ regional Kafka cluster
 
 This provides regional isolation but does not create synchronous global ordering. Disaster recovery must define replication lag, topic selection, consumer offset strategy, failover direction, and prevention of conflicting writes after failover.
 
-## Operational Rule of Thumb
+### Operational Rule of Thumb
 
 Kafka works best when applications treat the following as explicit contracts:
 
@@ -1567,7 +1569,7 @@ Kafka supplies durable partitioned logs and coordination protocols. It does not 
 
 ---
 
-# 13. Conclusion
+## 13. Conclusion
 
 Kafka scales by dividing topics into ordered partitions, distributing those partitions across brokers, and allowing clients to communicate directly with partition leaders. Producers obtain throughput through batching and compression. Followers replicate partition logs and establish a committed boundary through replication progress. Consumers pull batches, maintain independent positions, and divide partitions through consumer groups.
 
@@ -1590,7 +1592,7 @@ Understanding these mechanisms is what turns Kafka from a generic messaging comp
 
 ---
 
-## Resources
+### Resources
 
 1. [Apache Kafka Documentation](https://kafka.apache.org/documentation/)
 2. [Apache Kafka Design](https://kafka.apache.org/documentation/#design)

@@ -6,11 +6,13 @@ date: 2022-01-16 00:00:00-0000
 description: "A rigorous walk through Cassandra's data model, token-aware routing, leaderless replication, LSM storage engine, tunable consistency, hinted handoff, and anti-entropy repair."
 tags: [cassandra, distributed-systems, databases, replication, lsm-tree, system-design]
 categories: ['Distributed Systems Components']
+topic: "Storage & Databases"
+list_title: "Cassandra"
 ---
 
-# 1. From One Database to Cassandra
+## 1. From One Database to Cassandra
 
-## Begin With One Database
+### Begin With One Database
 
 The simplest durable application has one database authority:
 
@@ -33,7 +35,7 @@ which copy wins or how they converge.
 
 ![A single database and a Cassandra cluster distribute different responsibilities](/assets/img/cassandra/single-database-vs-cassandra.svg)
 
-## What Cassandra Adds
+### What Cassandra Adds
 
 Apache Cassandra is a distributed, partitioned **wide-column database** built
 for workloads that need high write throughput, predictable key-based access,
@@ -56,7 +58,7 @@ factor, and each partition is placed on that many replica nodes. With a
 replication factor of three, a partition normally has three copies—not one copy
 on every server.
 
-## The Central Tradeoff
+### The Central Tradeoff
 
 Cassandra avoids a leader and a consensus round for ordinary reads and writes.
 Any node can coordinate a request, and every natural replica for a partition
@@ -74,7 +76,7 @@ This makes availability and latency tunable, but it moves work elsewhere:
 
 The rest of this article follows one mutation through all of those mechanisms.
 
-## When This Trade Is Appropriate
+### When This Trade Is Appropriate
 
 Cassandra is a strong fit when access is dominated by known partition-key
 queries, writes must scale horizontally, data should be replicated across
@@ -93,7 +95,7 @@ consistency levels, conflict resolution, tombstones, compaction, and repair.
 
 ---
 
-# 2. A Concrete Data Model
+## 2. A Concrete Data Model
 
 Assume an observability service needs the newest events for one user on one
 day. A query-first Cassandra schema could be:
@@ -125,7 +127,7 @@ CREATE TABLE telemetry.user_events_by_day (
 CQL is the database interface, so it remains CQL in this article. All
 implementation examples are C++.
 
-## Partition Key and Clustering Key
+### Partition Key and Clustering Key
 
 The primary key has two different jobs:
 
@@ -169,7 +171,7 @@ The full partition key is equality-constrained, and the remaining predicate is
 a contiguous clustering-key range. Cassandra can route to one replica set and
 perform an ordered slice rather than scatter-gather across every node.
 
-## Why the Day Bucket Matters
+### Why the Day Bucket Matters
 
 Using only `(tenant_id, user_id)` as the partition key would keep the user's
 entire history in one ever-growing partition. A hot or old account could then
@@ -189,9 +191,9 @@ while keeping the dominant query inside as few partitions as possible.
 
 ---
 
-# 3. Cluster Architecture
+## 3. Cluster Architecture
 
-## Peer Nodes, Coordinators, and Replicas
+### Peer Nodes, Coordinators, and Replicas
 
 Cassandra nodes are peers. There is no permanent primary server for a token
 range and no special node through which every request must pass.
@@ -217,7 +219,7 @@ prefer a replica as the initial contact, avoiding an extra coordinator-to-
 replica hop. Server-side coordination still exists; good client routing merely
 places it close to the data.
 
-## Data Plane and Control Plane
+### Data Plane and Control Plane
 
 Two kinds of traffic coexist:
 
@@ -236,7 +238,7 @@ because it considers a replica down. Another coordinator may still reach that
 replica. Temporary disagreement is expected; token ownership is not reassigned
 automatically merely because a node misses heartbeats.
 
-## Seeds Are Not Masters
+### Seeds Are Not Masters
 
 Seed nodes help a new node discover the cluster. They do not coordinate normal
 reads, own extra data, vote on every mutation, or become a permanent source of
@@ -244,9 +246,9 @@ truth. Once discovery succeeds, peers communicate directly.
 
 ---
 
-# 4. Tokens, Vnodes, and Replica Placement
+## 4. Tokens, Vnodes, and Replica Placement
 
-## From a Partition Key to a Token
+### From a Partition Key to a Token
 
 With `Murmur3Partitioner`, Cassandra hashes the serialized partition key into a
 signed 64-bit token space. Conceptually:
@@ -262,7 +264,7 @@ partition key bytes
 Only the partition key participates. Clustering columns choose a row inside an
 already-located partition; they do not change its replica set.
 
-## Virtual Nodes
+### Virtual Nodes
 
 A physical node normally owns multiple token ranges, called virtual nodes or
 vnodes. Vnodes spread a machine's ownership around the ring, so adding or
@@ -275,7 +277,7 @@ the replicas and contacts them over the network.
 
 ![Token ranges, virtual nodes, and replica placement](/assets/img/cassandra/token-replication.svg)
 
-## Replication Strategy
+### Replication Strategy
 
 `NetworkTopologyStrategy` defines a replication factor per data center and
 places copies across distinct nodes while considering topology such as racks.
@@ -291,7 +293,7 @@ Replica placement is deterministic from:
 
 There is no primary replica in that set for ordinary mutations.
 
-## C++: Replica Selection Sketch
+### C++: Replica Selection Sketch
 
 The essential routing loop is small: start at the vnode containing the token,
 walk with ring wraparound, and count distinct physical nodes rather than vnode
@@ -323,7 +325,7 @@ pending ranges. Using C++ `std::hash` would route keys incorrectly.
 
 ---
 
-# 5. The Write Path
+## 5. The Write Path
 
 Consider this mutation at `LOCAL_QUORUM`:
 
@@ -345,7 +347,7 @@ INSERT INTO telemetry.user_events_by_day (
 Assume the local data center has `RF = 3`, with natural replicas `N1`, `N2`,
 and `N3`, and the client contacts `N4`.
 
-## Coordinator Work
+### Coordinator Work
 
 `N4` becomes coordinator and:
 
@@ -360,7 +362,7 @@ The coordinator normally attempts all replicas; the consistency level controls
 how many acknowledgements are required, not how many copies should ultimately
 exist.
 
-## Replica Work
+### Replica Work
 
 On each replica, the local storage engine performs two foreground operations:
 
@@ -376,7 +378,7 @@ If `N3` is unavailable, `N1` and `N2` can still satisfy `LOCAL_QUORUM`. The
 coordinator records a hint for `N3` when hinting applies. The client sees a
 successful write, while the replicas are temporarily inconsistent.
 
-## Timeout Is Not the Same as Failure
+### Timeout Is Not the Same as Failure
 
 Suppose `N1` and `N2` durably apply the mutation, but their acknowledgements
 arrive after the coordinator's deadline. The client receives a timeout even
@@ -396,12 +398,12 @@ idempotency design.
 
 ---
 
-# 6. The Local Storage Engine
+## 6. The Local Storage Engine
 
 Distribution decides **which replicas** store the partition. The LSM storage
 engine decides **how each replica** persists and reads it.
 
-## Commit Log
+### Commit Log
 
 The commit log is an append-only write-ahead log shared by tables on a node.
 Sequential append avoids an in-place random update. If a process crashes before
@@ -411,7 +413,7 @@ Commit-log segments can be recycled only when every mutation they protect has
 been flushed from memtables to SSTables. A cold table can therefore pin an old
 segment and cause a flush even when that table's own memtable is small.
 
-## Memtables and Flush
+### Memtables and Flush
 
 Each table has an active memtable holding sorted in-memory mutations. A flush
 trigger rotates it into an immutable memtable and writes a new immutable
@@ -421,7 +423,7 @@ space.
 SSTables are never updated in place. A partition may have versions spread
 across the active memtable, immutable memtables, and many SSTables.
 
-## SSTable Components
+### SSTable Components
 
 An SSTable is a family of component files, including data, indexes, summaries,
 Bloom filters, compression metadata, checksums, and statistics. Exact component
@@ -439,7 +441,7 @@ For the generic sorted-file mechanics, see the separate
 clustering-row structure, per-cell timestamps, tombstones, repair metadata, and
 compaction strategies to that foundation.
 
-## Compaction Is Part of the Write Cost
+### Compaction Is Part of the Write Cost
 
 Compaction reads SSTables, merges sorted partitions, resolves shadowed cell
 versions, safely removes eligible tombstones, and writes new SSTables. It
@@ -461,12 +463,12 @@ alone is not enough reason to select TWCS.
 
 ---
 
-# 7. The Read Path
+## 7. The Read Path
 
 Now read the newest 100 events for the example partition at
 `LOCAL_QUORUM`.
 
-## Coordinator Selection
+### Coordinator Selection
 
 The coordinator calculates the same token and replica set. It chooses enough
 local replicas to satisfy the requested level, preferring replicas that are
@@ -476,7 +478,7 @@ The coordinator may use data and digest responses to detect disagreement. A
 digest is a compact hash of the replica's result, not the row data needed by
 the client.
 
-## Work on Each Replica
+### Work on Each Replica
 
 Each replica constructs its answer from several sources:
 
@@ -491,7 +493,7 @@ This is why one logical partition does not imply one disk read. An unhealthy
 compaction backlog can spread its versions across many SSTables and increase
 read amplification.
 
-## Reconciliation
+### Reconciliation
 
 If replicas return different versions, Cassandra reconciles them and returns
 the winning visible result. Depending on table read-repair settings and the
@@ -504,7 +506,7 @@ repair is still required.
 
 ![Cassandra quorum read, local merge, and reconciliation](/assets/img/cassandra/read-path.svg)
 
-## C++: Reconciliation Sketch
+### C++: Reconciliation Sketch
 
 The full Cassandra reconciliation model includes rows, range tombstones,
 collection elements, TTLs, and tie-breaking rules. This smaller C++ example
@@ -538,7 +540,7 @@ writes until time catches up or the bad version is removed.
 
 ---
 
-# 8. Tunable Consistency
+## 8. Tunable Consistency
 
 Consistency level is selected independently for each operation. It states how
 many replicas the coordinator must hear from—not how many replicas exist.
@@ -560,7 +562,7 @@ For `N = 3`, quorum is two.
 | `LOCAL_QUORUM` | quorum in local DC | common multi-DC balance |
 | `EACH_QUORUM` | quorum in every DC for writes | stronger per-DC acknowledgement, WAN-sensitive |
 
-## Quorum Intersection
+### Quorum Intersection
 
 If a write is acknowledged by `W` replicas and a later read obtains responses
 from `R` replicas, then:
@@ -580,7 +582,7 @@ clock errors, simultaneous writes, failed requests with unknown outcomes, and
 topology changes all affect the application-visible history. Standard quorum
 operations are not a substitute for a linearizable compare-and-set.
 
-## Availability Matrix for RF=3
+### Availability Matrix for RF=3
 
 | Reachable local replicas | `ONE` | `QUORUM` | `ALL` |
 |---:|:---:|:---:|:---:|
@@ -595,9 +597,9 @@ reconcile replica responses.
 
 ---
 
-# 9. Conflicts, Deletes, and TTL
+## 9. Conflicts, Deletes, and TTL
 
-## Last-Write-Wins Is Per Cell
+### Last-Write-Wins Is Per Cell
 
 Cassandra stores timestamps with mutations and reconciles conflicting cell
 versions using those timestamps. Two coordinators can accept concurrent
@@ -614,7 +616,7 @@ Practical consequences:
 - model operations that must not race with lightweight transactions or another
   coordination mechanism.
 
-## A Delete Is a Write
+### A Delete Is a Write
 
 Because SSTables are immutable, Cassandra cannot immediately erase every older
 copy of a cell. A delete writes a timestamped **tombstone**. Reads observe the
@@ -624,7 +626,7 @@ tombstone and shadowed values when doing so is safe.
 TTL expiry uses related mechanics: expired data becomes logically invisible,
 then background compaction reclaims its bytes.
 
-## Zombie Resurrection
+### Zombie Resurrection
 
 Suppose `N3` is offline when a delete reaches `N1` and `N2`:
 
@@ -645,12 +647,12 @@ consequences.
 
 ---
 
-# 10. Hinted Handoff and Repair
+## 10. Hinted Handoff and Repair
 
 Cassandra uses several convergence mechanisms. They overlap, but they are not
 interchangeable.
 
-## Hinted Handoff
+### Hinted Handoff
 
 When a coordinator cannot deliver a mutation to a replica, it can store a hint
 on its own local disk. A hint records the target replica and mutation. When the
@@ -666,13 +668,13 @@ Hints shorten inconsistency after brief outages, but they are best effort:
 
 Hints improve recovery time. They do not prove replicas have converged.
 
-## Read Repair
+### Read Repair
 
 When a read observes divergent replicas, Cassandra can send the reconciled
 version to stale replicas within the read's scope. This repairs data that users
 happen to read. Cold partitions may never benefit from it.
 
-## Anti-Entropy Repair
+### Anti-Entropy Repair
 
 Repair compares replicas that share token ranges. At a high level:
 
@@ -689,7 +691,7 @@ and execute it.
 
 ![Hints, read repair, and anti-entropy repair](/assets/img/cassandra/repair-paths.svg)
 
-## Why All Three Exist
+### Why All Three Exist
 
 | Mechanism | Trigger | Best at | Not sufficient for |
 |---|---|---|---|
@@ -703,40 +705,40 @@ recovery design rather than hoping hints will cover the gap.
 
 ---
 
-# 11. Failure Scenarios
+## 11. Failure Scenarios
 
-## Replica Fails Before the Write
+### Replica Fails Before the Write
 
 At `RF=3`, `LOCAL_QUORUM`, two reachable replicas can complete the write. The
 coordinator stores a hint for the missing replica when possible. If only one
 replica is reachable, the operation cannot satisfy the consistency level.
 
-## Coordinator Fails Before Replying
+### Coordinator Fails Before Replying
 
 Replicas may have stored the mutation even though the client never receives a
 reply. Retrying an idempotent mutation is appropriate; assuming the mutation
 failed is not.
 
-## Coordinator Fails After Replying
+### Coordinator Fails After Replying
 
 The acknowledged replicas retain their writes. The coordinator is not a
 leader whose continued survival is required. A new request can use another
 coordinator and the same token metadata.
 
-## One Replica Returns Stale Data
+### One Replica Returns Stale Data
 
 At `ONE`, that stale replica can determine the response. At quorum, the
 coordinator compares enough responses for intersection with a quorum write and
 reconciles versions. Repair mechanisms later converge missed replicas.
 
-## A Rack or Availability Zone Fails
+### A Rack or Availability Zone Fails
 
 Replication protects the workload only if placement spans failure domains.
 Three replicas on three processes but one rack do not tolerate a rack loss.
 Accurate snitch/topology configuration is therefore part of the data safety
 model.
 
-## Network Partition Splits the Cluster
+### Network Partition Splits the Cluster
 
 Each side makes reachability decisions locally. A side with enough replicas for
 the requested consistency level can continue. A side without enough replicas
@@ -747,7 +749,7 @@ This is Cassandra's practical CAP tradeoff: the application chooses how much
 replica coordination each operation requires, while the system remains
 partition-tolerant and repairs divergence later.
 
-## Disk Is Slow but the Node Is Alive
+### Disk Is Slow but the Node Is Alive
 
 Partial failures are often worse than clean crashes. A slow replica may remain
 reachable while driving coordinator tail latency, accumulating compaction debt,
@@ -756,7 +758,7 @@ it adds duplicate work and cannot repair saturated storage.
 
 ---
 
-# 12. Multi-Data-Center Behavior
+## 12. Multi-Data-Center Behavior
 
 With `NetworkTopologyStrategy` and RF 3 in both `eu-west` and `us-east`, one
 partition has six replicas.
@@ -787,9 +789,9 @@ level is local.
 
 ---
 
-# 13. Lightweight Transactions and Batches
+## 13. Lightweight Transactions and Batches
 
-## When Timestamp Reconciliation Is Not Enough
+### When Timestamp Reconciliation Is Not Enough
 
 Suppose an application must reserve a username only if it is absent:
 
@@ -807,7 +809,7 @@ That guarantee requires multiple replica coordination phases and costs much
 more latency and capacity than a normal mutation. Use LWT for invariants that
 actually require conditional agreement, not as the default write path.
 
-## Batches Are Not a Bulk Loader
+### Batches Are Not a Bulk Loader
 
 A logged batch helps mutations eventually apply together, including across
 partitions, by first recording batch state. It does not turn arbitrary CQL into
@@ -820,9 +822,9 @@ reduce client round trips.
 
 ---
 
-# 14. Scaling and Topology Changes
+## 14. Scaling and Topology Changes
 
-## Bootstrap
+### Bootstrap
 
 When a node joins, token ownership changes and existing replicas stream the
 required ranges to it. Streaming competes with foreground traffic, repair, and
@@ -832,7 +834,7 @@ A node becoming visible in membership does not mean all assigned data arrived
 instantaneously. Topology changes involve pending ranges and a transition
 period during which the system must preserve availability and correctness.
 
-## Decommission and Replacement
+### Decommission and Replacement
 
 - **Decommission** streams a live node's ranges to remaining owners before it
   leaves.
@@ -845,7 +847,7 @@ Do one topology operation at a time unless the exact Cassandra version and
 procedure explicitly support more. Simultaneous range movement increases load
 and makes recovery harder to reason about.
 
-## Vnodes Do Not Eliminate Hotspots
+### Vnodes Do Not Eliminate Hotspots
 
 Vnodes improve ownership distribution and movement granularity. They do not
 split one hot partition: all rows with one partition key still share one
@@ -857,13 +859,13 @@ partitions. Capacity improves by spending query complexity.
 
 ---
 
-# 15. Data Modeling from Queries
+## 15. Data Modeling from Queries
 
 Cassandra performs best when the application already knows the partition key
 and an ordered clustering range. Start with access patterns, then build tables
 for them.
 
-## One Query, One Table Shape
+### One Query, One Table Shape
 
 If the service also needs "all checkout failures for a tenant by hour," do not
 scan `user_events_by_day` and filter. Build another table whose primary key
@@ -884,7 +886,7 @@ CREATE TABLE telemetry.failures_by_tenant_hour (
 The application writes the event into both query tables. This denormalization
 trades extra write and storage work for bounded, directly routable reads.
 
-## Questions to Ask Before Creating a Table
+### Questions to Ask Before Creating a Table
 
 - Which exact queries must it serve?
 - Does every normal query provide the full partition key?
@@ -902,9 +904,9 @@ data rather than returned rows.
 
 ---
 
-# 16. Capacity and Operations
+## 16. Capacity and Operations
 
-## Disk Capacity Includes Amplification
+### Disk Capacity Includes Amplification
 
 Raw logical data is only the start:
 
@@ -922,7 +924,7 @@ Do not plan a node to run near full. Compaction may need to write new SSTables
 before old inputs can be deleted, and streaming a failed node's ranges consumes
 the headroom precisely when the cluster is degraded.
 
-## The Important Signals
+### The Important Signals
 
 Monitor the path, not only process liveness:
 
@@ -938,14 +940,14 @@ Monitor the path, not only process liveness:
 - cross-node latency and client coordinator locality;
 - ownership balance by bytes and traffic, not token count alone.
 
-## Failure Capacity
+### Failure Capacity
 
 Steady-state utilization is not enough. With one node down, surviving replicas
 receive its coordinator and replica work while repair or rebuild adds more I/O.
 Capacity planning must keep the target consistency level available and latency
 acceptable during that degraded state.
 
-## A Practical Operational Loop
+### A Practical Operational Loop
 
 1. load-test the actual schema and value sizes;
 2. measure read and write amplification under sustained compaction;
@@ -957,7 +959,7 @@ acceptable during that degraded state.
 
 ---
 
-# 17. End-to-End Example
+## 17. End-to-End Example
 
 The complete event mutation now looks like this:
 
@@ -993,7 +995,7 @@ Each stage answers a different question:
 
 ---
 
-# 18. What Cassandra Guarantees—and What It Does Not
+## 18. What Cassandra Guarantees—and What It Does Not
 
 Cassandra provides:
 
@@ -1022,7 +1024,7 @@ operational design, not discovered after production data has accumulated.
 
 ---
 
-# 19. Conclusion
+## 19. Conclusion
 
 Cassandra's normal write path is short because it deliberately postpones other
 work. The coordinator maps one partition to a replica set. Replicas append to a
@@ -1052,7 +1054,7 @@ to the designer.
 
 ---
 
-# References
+## References
 
 1. [Apache Cassandra architecture overview](https://cassandra.apache.org/doc/latest/cassandra/architecture/overview.html)
 2. [Dynamo-style partitioning, replication, consistency, and membership](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html)

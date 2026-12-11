@@ -5,6 +5,7 @@ title: "Next Greater Element II: Circular Monotonic Stack"
 date: 2026-08-01 14:00:00-0000
 categories: C++
 tags: [cpp, algorithms, monotonic-stack, circular-array, interview]
+topic: "Arrays, Windows & Stacks"
 ---
 
 ## Problem

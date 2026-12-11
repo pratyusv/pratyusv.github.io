@@ -9,6 +9,7 @@ toc: true
 toc_sticky: true
 categories: C++
 tags: [cpp, stl, containers, map, unordered-map, hashing]
+topic: "Containers & Iterators"
 ---
 
 ## Overview
